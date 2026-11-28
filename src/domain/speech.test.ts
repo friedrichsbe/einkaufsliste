@@ -12,6 +12,12 @@ describe('speechToLines', () => {
     ['eine halbe Gurke', ['½ Gurke']],
     ['Spülmittel. Klopapier. Zahnpasta', ['Spülmittel', 'Klopapier', 'Zahnpasta']],
     ['', []],
+    // Speech engines rarely set commas: a number starts the next article.
+    ['3 Packungen Brot 5 Äpfel und 2 Liter Milch', ['3 Pck Brot', '5 Äpfel', '2 l Milch']],
+    ['Milch zwei Eier eine Gurke', ['Milch', '2 Eier', '1 Gurke']],
+    ['Brot eine halbe Gurke', ['Brot', '½ Gurke']],
+    ['1,5 Liter Milch und Butter', ['1,5 l Milch', 'Butter']],
+    ['Mehl Type 405 und Zucker', ['Mehl Type 405', 'Zucker']],
   ])('%s', (input, expected) => {
     expect(speechToLines(input)).toEqual(expected)
   })

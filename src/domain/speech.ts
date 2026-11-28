@@ -60,7 +60,27 @@ const UNIT_WORDS: Record<string, string> = {
 const LEAD_IN =
   /^(?:(?:ich\s+)?(?:brauche|bräuchte|kaufen|kauf|hol|hole|besorgen|bitte|noch|und|auch|außerdem|dann)\s+)+/i
 
-const SEPARATORS = /\s*(?:,|;|\.|\bund\b|\bsowie\b|\bplus\b|\bdazu\b|\bausserdem\b|\baußerdem\b)\s*/i
+// Comma and dot separate, but not inside a number ("1,5 Liter").
+const SEPARATORS = /\s*(?:(?<!\d)[,.]|[,.](?!\d)|;|\bund\b|\bsowie\b|\bplus\b|\bdazu\b|\bausserdem\b|\baußerdem\b)\s*/i
+
+const isNumber = (w: string) => /^[\d½]+(?:[.,]\d+)?$/.test(w) || !!NUMBER_WORDS[w.toLocaleLowerCase('de-DE')]
+const isUnit = (w: string) => !!UNIT_WORDS[w.toLocaleLowerCase('de-DE')]
+
+/**
+ * Speech engines rarely put commas: "3 Packungen Brot 5 Äpfel" arrives as one run. A number after an article name
+ * starts the next article ("… Brot | 5 Äpfel"); a number at the very end stays ("Mehl Type 405").
+ */
+function splitAtNumbers(part: string): string[] {
+  const words = part.trim().split(/\s+/).filter(Boolean)
+  const out: string[][] = [[]]
+  words.forEach((w, i) => {
+    const prev = words[i - 1]
+    const startsNew = i > 0 && i < words.length - 1 && isNumber(w) && !isNumber(prev) && !isUnit(prev)
+    if (startsNew) out.push([])
+    out[out.length - 1].push(w)
+  })
+  return out.map((ws) => ws.join(' '))
+}
 
 function normalizePart(part: string): string {
   let words = part.trim().replace(LEAD_IN, '').split(/\s+/).filter(Boolean)
@@ -87,6 +107,7 @@ function normalizePart(part: string): string {
 export function speechToLines(transcript: string): string[] {
   return transcript
     .split(SEPARATORS)
+    .flatMap(splitAtNumbers)
     .map(normalizePart)
     .filter((l) => l && !/^\d+[.,]?\d*$/.test(l))
 }
