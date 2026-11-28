@@ -4,7 +4,7 @@ import { feedback, motionReduced } from '../app/feedback'
 import { shareText } from '../app/platform'
 import { UpdateBanner } from '../app/UpdateBanner'
 import { useCategories, useItems, useLists, useProducts, useSettings } from '../data/hooks'
-import { clearChecked, deleteItem, restoreItems, setChecked, type AddResult } from '../data/items'
+import { clearChecked, deleteItem, restoreItems, setChecked, updateItem, type AddResult } from '../data/items'
 import { updateSettings } from '../data/settings'
 import { groupOpen, listToText } from '../domain/share'
 import type { Item } from '../domain/types'
@@ -17,9 +17,12 @@ import { DONE_LINES, EMPTY_LINES, pick } from './phrases'
 import { ItemRow } from './ItemRow'
 import { ItemSheet } from './ItemSheet'
 import { ListsSheet } from './ListsSheet'
+import { useItemDrag } from './useItemDrag'
 
 /** How long a row needs to slide out and fold away before the data really goes. */
 const REMOVE_MS = 400
+/** Horizontal distance that switches to the neighbouring list. */
+const LIST_SWIPE = 70
 
 function useScrolled() {
   const [scrolled, setScrolled] = useState(false)
@@ -145,7 +148,40 @@ export function ListPage() {
     [animateOut, toast],
   )
 
-  if (!list || !items || !categories || !products || !settings) return null
+  // Long-press drag into another aisle; the choice is learned for next time (rememberProduct).
+  const allCategories = useMemo(() => categories ?? [], [categories])
+  const onDrop = useCallback(
+    (item: Item, categoryId: string) => {
+      const target = allCategories.find((c) => c.id === categoryId)
+      feedback('add')
+      void toast
+        .guard(() => updateItem(item.id, { categoryId }))
+        .then(() => {
+          setFlash(new Set([item.id]))
+          toast.show(`„${item.name}“ → ${target?.name ?? 'Kategorie'} · wird gemerkt`)
+        })
+    },
+    [allCategories, toast],
+  )
+  const drag = useItemDrag(allCategories, onDrop)
+
+  // Swipe sideways on the page (not on a row) to switch lists.
+  const [slide, setSlide] = useState<{ dir: 1 | -1; n: number } | null>(null)
+  const swipe = useRef<{ x: number; y: number } | null>(null)
+  const switchList = (dir: 1 | -1) => {
+    if (!lists || !list) return
+    const i = lists.findIndex((l) => l.id === list.id)
+    const next = lists[i + dir]
+    if (!next) {
+      feedback('uncheck')
+      return
+    }
+    feedback('threshold')
+    setSlide((s) => ({ dir, n: (s?.n ?? 0) + 1 }))
+    void updateSettings({ lastListId: next.id })
+  }
+
+  if (!list || !lists || !items || !categories || !products || !settings) return null
 
   const total = items.length
   const collapsed = settings.checkedCollapsed
@@ -174,13 +210,33 @@ export function ListPage() {
       flash={flash.has(i.id)}
       animateIn={animateIn}
       removing={removing.has(i.id)}
+      lifted={drag.isLifted(i.id)}
       onToggle={onToggle}
       onEdit={onEdit}
+      onDelete={onDelete}
+      {...drag.handlers}
     />
   )
 
   return (
-    <div className="page">
+    <div
+      className="page"
+      onPointerDown={(e) => {
+        const t = e.target as Element
+        swipe.current = t.closest('.item, .addbar-wrap, .drag-tray, input, dialog')
+          ? null
+          : { x: e.clientX, y: e.clientY }
+      }}
+      onPointerUp={(e) => {
+        const s = swipe.current
+        swipe.current = null
+        if (!s || lists.length < 2) return
+        const dx = e.clientX - s.x
+        const dy = e.clientY - s.y
+        if (Math.abs(dx) > LIST_SWIPE && Math.abs(dx) > Math.abs(dy) * 1.5) switchList(dx < 0 ? 1 : -1)
+      }}
+      onPointerCancel={() => (swipe.current = null)}
+    >
       <header className={`topbar${scrolled ? ' scrolled' : ''}`}>
         <button type="button" className="list-title" onClick={() => setListsOpen(true)} aria-haspopup="dialog">
           <span>{list.name}</span>
@@ -200,6 +256,14 @@ export function ListPage() {
         </button>
       </header>
 
+      {lists.length > 1 && (
+        <div className="list-dots" aria-hidden="true">
+          {lists.map((l) => (
+            <i key={l.id} className={l.id === list.id ? 'on' : undefined} />
+          ))}
+        </div>
+      )}
+
       {total > 0 && (
         <div className="progress" aria-label={`${done.length} von ${total} erledigt`}>
           <div className="progress-track">
@@ -213,7 +277,10 @@ export function ListPage() {
 
       <UpdateBanner />
 
-      <main className="list-body">
+      <main
+        key={list.id}
+        className={`list-body${slide && !motionReduced() ? (slide.dir > 0 ? ' slide-next' : ' slide-prev') : ''}`}
+      >
         {total === 0 && (
           <div className="hero">
             <Buddy mood={emptyMood} />
@@ -223,19 +290,21 @@ export function ListPage() {
         )}
 
         {groups.map(({ category, items: groupItems }) => (
-          <section
-            key={category.id}
-            className="group"
-            aria-label={category.name}
-            style={{ ['--c' as string]: category.color }}
-          >
-            <div className="group-head">
-              <span className="dot" />
-              {category.name}
-              <span className="count">{groupItems.length}</span>
-            </div>
-            {groupItems.map((i) => row(i, category.color))}
-          </section>
+          <div key={category.id} className="group-wrap">
+            <section
+              className={`group${drag.target === category.id ? ' drop-target' : ''}`}
+              aria-label={category.name}
+              data-cat={category.id}
+              style={{ ['--c' as string]: category.color }}
+            >
+              <div className="group-head">
+                <span className="dot" />
+                {category.name}
+                <span className="count">{groupItems.length}</span>
+              </div>
+              {groupItems.map((i) => row(i, category.color))}
+            </section>
+          </div>
         ))}
 
         {total > 0 && groups.length === 0 && (
@@ -272,7 +341,10 @@ export function ListPage() {
         )}
       </main>
 
-      <AddBar listId={list.id} products={products} categories={categories} openKeys={openKeys} onAdded={onAdded} />
+      {!drag.dragging && (
+        <AddBar listId={list.id} products={products} categories={categories} openKeys={openKeys} onAdded={onAdded} />
+      )}
+      {drag.overlay}
 
       <ItemSheet
         item={items.find((i) => i.id === editId)}

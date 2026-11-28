@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatQty, parseEntry, splitLines } from './parse'
+import { formatQty, parseEntry, splitLines, stepQty } from './parse'
 
 describe('parseEntry', () => {
   it.each([
@@ -45,5 +45,16 @@ describe('formatQty', () => {
     expect(formatQty(1.5, 'l')).toBe('1,5 l')
     expect(formatQty(2)).toBe('2')
     expect(formatQty()).toBe('')
+  })
+})
+
+describe('stepQty', () => {
+  it('steps by unit and clears at zero', () => {
+    expect(stepQty(undefined, undefined, 1)).toBe(2)
+    expect(stepQty(undefined, 'g', 1)).toBe(100)
+    expect(stepQty(500, 'g', -1)).toBe(400)
+    expect(stepQty(1.5, 'l', 1)).toBe(2)
+    expect(stepQty(1, undefined, -1)).toBeUndefined()
+    expect(stepQty(undefined, undefined, -1)).toBeUndefined()
   })
 })

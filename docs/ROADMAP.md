@@ -2,7 +2,7 @@
 
 Stand: 28.11.2026. Ausgewählt aus der Vorschlagsliste (Nummern in Klammern). Jede Etappe endet mit Tests, einem Commit und auf Wunsch einem Release-Tag.
 
-## Etappe 1 – Optik & Gefühl (v0.2.0)
+## Etappe 1 – Optik & Gefühl (v0.2.0) ✓
 
 Reiner Web-Code, kein neuer nativer Code.
 
@@ -18,7 +18,7 @@ Reiner Web-Code, kein neuer nativer Code.
 | 15 | Dezente, synthetisierte Töne (Web Audio, keine Dateien), standardmäßig aus. |
 | – | Einstellungen „Weniger Animationen“, „Haptik“, „Töne“. |
 
-## Etappe 2 – Gesten (v0.3.0)
+## Etappe 2 – Gesten (v0.3.0) ✓
 
 | # | Inhalt |
 | --- | --- |

@@ -124,3 +124,21 @@ export function formatQty(qty?: number, unit?: string): string {
   if (qty === undefined) return unit ?? ''
   return unit ? `${fmt.format(qty)} ${unit}` : fmt.format(qty)
 }
+
+/** Sensible step per unit: 100 g / ml, ½ kg / l, otherwise one piece. */
+export function qtyStep(unit?: string): number {
+  if (unit === 'g' || unit === 'ml') return 100
+  if (unit === 'kg' || unit === 'l') return 0.5
+  return 1
+}
+
+/**
+ * One step up or down. Up from "no quantity" means the second piece (1 is implied) or one step; down to zero or below
+ * clears the quantity again.
+ */
+export function stepQty(qty: number | undefined, unit: string | undefined, dir: 1 | -1): number | undefined {
+  const step = qtyStep(unit)
+  if (qty === undefined) return dir > 0 ? (step === 1 ? 2 : step) : undefined
+  const next = Math.round((qty + dir * step) * 100) / 100
+  return next > 0 ? next : undefined
+}

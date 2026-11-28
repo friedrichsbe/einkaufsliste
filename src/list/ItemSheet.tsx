@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { updateItem } from '../data/items'
-import { formatQty, UNITS } from '../domain/parse'
+import { formatQty, stepQty, UNITS } from '../domain/parse'
 import type { Category, Item } from '../domain/types'
 import { IconMinus, IconPlus, IconTrash } from '../ui/icons'
 import { Sheet } from '../ui/Sheet'
@@ -12,13 +12,6 @@ interface Props {
   onClose: () => void
   /** The list animates the row out, deletes and offers undo. */
   onDelete: (item: Item) => void
-}
-
-/** Sensible step per unit: 100 g, ½ l, one piece … */
-function stepFor(unit?: string) {
-  if (unit === 'g' || unit === 'ml') return 100
-  if (unit === 'kg' || unit === 'l') return 0.5
-  return 1
 }
 
 function parseNumber(raw: string): number | undefined {
@@ -56,14 +49,9 @@ function ItemForm({ item, categories, onClose, onDelete }: Props & { item: Item 
     void updateItem(item.id, qty === undefined ? { qty: undefined } : { qty })
   }
 
-  const step = stepFor(item.unit)
   const current = item.qty
-  const dec = () => {
-    if (current === undefined) return
-    const next = Math.round((current - step) * 100) / 100
-    setQty(next > 0 ? next : undefined)
-  }
-  const inc = () => setQty(current === undefined ? (step === 1 ? 2 : step) : Math.round((current + step) * 100) / 100)
+  const dec = () => setQty(stepQty(current, item.unit, -1))
+  const inc = () => setQty(stepQty(current, item.unit, 1))
 
   const remove = () => {
     onClose()

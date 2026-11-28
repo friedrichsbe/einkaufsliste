@@ -169,3 +169,18 @@ Deutsch, Du-Form, kurz. Verben auf Buttons („Abschließen", „Hinzufügen"). 
 - **Hinzufügen / Rückgängig:** Zeilen wachsen auf und ploppen (Spring), kurzes Leuchten. **Löschen / Abschließen:** Zeile schiebt sich nach links raus und klappt zu.
 - **Feier:** letzter offener Artikel → Konfetti (42 Teile), Korb springt, Fanfare und Haptik-Muster.
 - **Feedback** (`src/app/feedback.ts`): Haptik nach Ereignis abgestuft, Töne per Web Audio synthetisiert (standardmäßig aus). Einstellungen „Weniger Animationen“, „Haptik“, „Töne“.
+
+## 11. v0.3 – Gesten
+
+| Geste | Wirkung | Rückmeldung |
+| --- | --- | --- |
+| Zeile antippen | abhaken / zurückholen | wie §10 |
+| Nach rechts wischen | abhaken („Erledigt“) bzw. im Korb „Zurück“ | grüne Fläche wächst mit, ab ~35 % (max. 120 px) satt + Haptik-Raste; Gummiband danach |
+| Nach links wischen | löschen, mit Rückgängig | rote Fläche, Zeile fliegt raus und klappt zu |
+| Kurz wischen | nichts | Zeile federt zurück |
+| Mengen-Pill antippen | − Menge + direkt in der Zeile | Schritt je Einheit (1, 100 g, ½ l); schließt nach 2,5 s ohne Tipp |
+| Lange drücken + ziehen | Artikel in eine andere Kategorie (wird gelernt) | Geist folgt dem Finger, Zielkarte bekommt Kategorie-Rahmen, Leiste unten mit allen Kategorien, Auto-Scroll am Rand |
+| Lange drücken, loslassen | Bearbeiten-Sheet | Haptik-Raste |
+| Seite seitlich wischen | vorige / nächste Liste | Punkte unter dem Titel, Inhalt gleitet herein |
+
+Leert sich eine Kategorie, klappt die ganze Karte weich zu (`.group-wrap`, CSS `:has`).

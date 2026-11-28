@@ -691,7 +691,8 @@ select.field {
 
 /* "Im Korb": the same card, quieter. */
 .group.done {
-  background: color-mix(in srgb, var(--surface) 60%, transparent);
+  --item-bg: color-mix(in srgb, var(--surface) 60%, var(--bg));
+  background: var(--item-bg);
   box-shadow: 0 0 0 1px var(--border);
 }
 
@@ -1511,4 +1512,299 @@ select.field {
 .card-row.toggle {
   padding-top: var(--space-3);
   padding-bottom: var(--space-3);
+}
+
+/* ==========================================================================
+   Etappe 2 – Gesten (docs/ROADMAP.md)
+   ========================================================================== */
+
+/* Vertical scrolling stays with the browser; horizontal moves come to us (row swipe, list swipe). */
+.page,
+.item {
+  touch-action: pan-y;
+}
+
+.row-inner {
+  position: relative;
+}
+
+/* Swipe: the row slides, a coloured action surface shows underneath. */
+.item.swiping,
+.item.settling {
+  background: var(--item-bg, var(--surface));
+  z-index: 1;
+}
+
+.item.settling {
+  transition:
+    transform 260ms var(--spring),
+    background var(--dur-fast) var(--ease);
+}
+
+.item:active {
+  background: none;
+  background-image: linear-gradient(var(--pressed), var(--pressed));
+}
+
+.swipe-bg {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-5);
+  color: #fff;
+  font-weight: 650;
+  font-size: 15px;
+  gap: var(--space-2);
+  transition: background 160ms var(--ease);
+}
+
+.swipe-bg.right {
+  justify-content: flex-start;
+  background: color-mix(in srgb, var(--accent) 55%, var(--surface));
+}
+
+.swipe-bg.left {
+  justify-content: flex-end;
+  background: color-mix(in srgb, var(--danger) 50%, var(--surface));
+}
+
+.swipe-bg.right.armed {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.swipe-bg.left.armed {
+  background: #c8372b;
+}
+
+.swipe-bg svg {
+  width: 22px;
+  height: 22px;
+  transform: scale(0.8);
+  transition: transform 220ms var(--spring);
+}
+
+.swipe-bg.armed svg {
+  transform: scale(1.15);
+}
+
+/* Inline quantity stepper (tap on the pill). */
+.qty-btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-height: var(--touch);
+  padding: 0 2px;
+}
+
+.qty-inline {
+  display: flex;
+  align-items: center;
+  height: 34px;
+  border-radius: 17px;
+  background: var(--accent-subtle);
+  box-shadow: inset 0 0 0 1.5px var(--accent-border);
+  animation: qty-open 260ms var(--spring);
+}
+
+.qty-inline button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: var(--accent-text);
+}
+
+.qty-inline button:active {
+  background: var(--accent-subtle);
+}
+
+.qty-inline svg {
+  width: 18px;
+  height: 18px;
+}
+
+.qty-inline .num {
+  min-width: 34px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.qty-inline .num.bump {
+  animation: bump 220ms var(--spring);
+}
+
+@keyframes qty-open {
+  from {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+}
+
+@keyframes bump {
+  50% {
+    transform: scale(1.25);
+  }
+}
+
+/* Long-press drag into another aisle. */
+:root.dragging,
+:root.dragging * {
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grabbing;
+}
+
+.item.lifted {
+  opacity: 0.35;
+}
+
+.drag-ghost {
+  position: fixed;
+  z-index: 70;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 70vw;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px var(--border),
+    var(--shadow-lg);
+  font-size: 16px;
+  font-weight: 550;
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: lift 220ms var(--spring);
+}
+
+@keyframes lift {
+  from {
+    transform: translate(var(--gx), var(--gy)) scale(0.8);
+  }
+}
+
+.group.drop-target {
+  box-shadow:
+    0 0 0 2.5px color-mix(in srgb, var(--c) 70%, transparent),
+    var(--shadow-lg);
+  transform: scale(1.015);
+}
+
+.group {
+  transition:
+    box-shadow 160ms var(--ease),
+    transform 200ms var(--spring);
+}
+
+.drag-tray {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 65;
+  padding: var(--space-3) var(--space-3) calc(var(--space-3) + var(--safe-bottom));
+  background: var(--surface);
+  box-shadow: var(--shadow-bar);
+  animation: rise var(--dur) var(--ease);
+}
+
+.drag-tray .suggest-title {
+  padding: 0 var(--space-1) var(--space-2);
+}
+
+.drag-tray .chips {
+  padding: 0;
+  max-width: var(--content-w);
+  margin: 0 auto;
+}
+
+.drag-tray .chip.active {
+  background: color-mix(in srgb, var(--c) 18%, transparent);
+  color: var(--text);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c) 70%, transparent);
+  transform: scale(1.06);
+}
+
+.drag-tray .chip {
+  transition:
+    transform 180ms var(--spring),
+    background 120ms var(--ease);
+}
+
+/* List switcher dots and slide. */
+.list-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: -6px 0 var(--space-2);
+}
+
+.list-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-3);
+  transition:
+    width 220ms var(--spring),
+    background 160ms var(--ease);
+}
+
+.list-dots i.on {
+  width: 16px;
+  background: var(--accent);
+}
+
+.slide-next {
+  animation: slide-next 300ms var(--ease);
+}
+
+.slide-prev {
+  animation: slide-prev 300ms var(--ease);
+}
+
+@keyframes slide-next {
+  from {
+    transform: translateX(48px);
+    opacity: 0;
+  }
+}
+
+@keyframes slide-prev {
+  from {
+    transform: translateX(-48px);
+    opacity: 0;
+  }
+}
+
+/* A whole aisle card folds away once its last row is leaving. */
+.group-wrap {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows 280ms var(--ease) 60ms,
+    opacity 220ms var(--ease) 60ms;
+}
+
+.group-wrap > .group {
+  min-height: 0;
+}
+
+.group-wrap:not(:has(.row:not(.collapsing):not(.removing))) {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.group-wrap:not(:has(.row:not(.collapsing):not(.removing))) > .group {
+  margin-bottom: 0;
+  transition: margin 280ms var(--ease) 60ms;
 }
