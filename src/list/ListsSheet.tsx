@@ -1,8 +1,11 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { db } from '../data/db'
 import { useLists, useOpenCounts } from '../data/hooks'
+import { saveTemplate } from '../data/snapshots'
 import { createList, deleteList, renameList, restoreList } from '../data/lists'
 import { updateSettings } from '../data/settings'
-import { IconCheckThin, IconPencil, IconPlus, IconTrash } from '../ui/icons'
+import { IconCheckThin, IconHistory, IconPencil, IconPlus, IconTemplate, IconTrash } from '../ui/icons'
 import { Sheet } from '../ui/Sheet'
 import { useToast } from '../ui/toastContext'
 
@@ -20,11 +23,31 @@ export function ListsSheet({ open, activeId, onClose }: Props) {
   const [editing, setEditing] = useState<string | null>(null)
   const [draft, setDraft] = useState('')
   const [creating, setCreating] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const navigate = useNavigate()
+  const active = lists.find((l) => l.id === activeId)
 
   const close = () => {
     setEditing(null)
     setCreating(false)
+    setSaving(false)
     onClose()
+  }
+
+  const saveAsTemplate = async () => {
+    const items = await db.items.where({ listId: activeId }).toArray()
+    if (!items.length) {
+      toast.show('Die Liste ist leer – nichts zu speichern.')
+      return
+    }
+    await toast.guard(() => saveTemplate(draft, items))
+    toast.show(`Vorlage „${draft.trim() || 'Vorlage'}“ gespeichert · ${items.length} Artikel`)
+    close()
+  }
+
+  const go = (path: string) => {
+    close()
+    navigate(path)
   }
 
   const select = (id: string) => {
@@ -125,6 +148,48 @@ export function ListsSheet({ open, activeId, onClose }: Props) {
             <IconPlus /> Neue Liste
           </button>
         )}
+        <div className="menu-sep" />
+        {saving ? (
+          <form
+            className="inline-form"
+            style={{ padding: '8px 20px' }}
+            onSubmit={(e) => {
+              e.preventDefault()
+              void saveAsTemplate()
+            }}
+          >
+            <input
+              className="field"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              placeholder="z. B. Grundbedarf"
+              autoFocus
+              aria-label="Name der Vorlage"
+            />
+            <button type="submit" className="btn primary">
+              Speichern
+            </button>
+          </form>
+        ) : (
+          <button
+            type="button"
+            className="menu-item"
+            onClick={() => {
+              setSaving(true)
+              setCreating(false)
+              setEditing(null)
+              setDraft(active?.name ?? '')
+            }}
+          >
+            <IconTemplate /> „{active?.name}“ als Vorlage speichern
+          </button>
+        )}
+        <button type="button" className="menu-item" onClick={() => go('/settings/vorlagen')}>
+          <IconTemplate /> Vorlagen verwalten
+        </button>
+        <button type="button" className="menu-item" onClick={() => go('/verlauf')}>
+          <IconHistory /> Einkaufsverlauf
+        </button>
       </div>
     </Sheet>
   )

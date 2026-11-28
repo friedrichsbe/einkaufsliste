@@ -1,6 +1,9 @@
 package dev.kiste.korb
 
+import android.app.Activity
 import android.content.Intent
+import android.speech.RecognizerIntent
+import androidx.activity.result.ActivityResult
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
@@ -9,6 +12,7 @@ import com.getcapacitor.JSObject
 import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
+import com.getcapacitor.annotation.ActivityCallback
 import com.getcapacitor.annotation.CapacitorPlugin
 
 /**
@@ -17,6 +21,7 @@ import com.getcapacitor.annotation.CapacitorPlugin
  *   takePending()               → { checks: [{id, at}], action: {type, …} | null }: widget checks and launch action
  *   setListShortcuts({ lists }) → dynamic launcher shortcuts, one per list
  *   event "appAction"           → a new intent arrived while the app was running
+ *   speechAvailable() / recognizeSpeech({ prompt }) → the system speech dialog (no microphone permission needed)
  */
 @CapacitorPlugin(name = "KorbBridge")
 class KorbBridgePlugin : Plugin() {
@@ -74,5 +79,38 @@ class KorbBridgePlugin : Plugin() {
             // Launcher refused (rate limit, unsupported): shortcuts are a nicety.
         }
         call.resolve()
+    }
+
+    private fun speechIntent(prompt: String?) = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+        .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+        .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "de-DE")
+        .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+        .apply { if (prompt != null) putExtra(RecognizerIntent.EXTRA_PROMPT, prompt) }
+
+    @PluginMethod
+    fun speechAvailable(call: PluginCall) {
+        val available = speechIntent(null).resolveActivity(context.packageManager) != null
+        call.resolve(JSObject().put("available", available))
+    }
+
+    @PluginMethod
+    fun recognizeSpeech(call: PluginCall) {
+        val intent = speechIntent(call.getString("prompt"))
+        if (intent.resolveActivity(context.packageManager) == null) {
+            call.reject("Keine Spracheingabe auf diesem Gerät.")
+            return
+        }
+        startActivityForResult(call, intent, "onSpeechResult")
+    }
+
+    @ActivityCallback
+    private fun onSpeechResult(call: PluginCall?, result: ActivityResult) {
+        if (call == null) return
+        val text = if (result.resultCode == Activity.RESULT_OK) {
+            result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull() ?: ""
+        } else {
+            ""
+        }
+        call.resolve(JSObject().put("text", text))
     }
 }

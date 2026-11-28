@@ -1,4 +1,4 @@
-import { Capacitor } from '@capacitor/core'
+import { Capacitor, registerPlugin } from '@capacitor/core'
 import { Directory, Filesystem } from '@capacitor/filesystem'
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics'
 import type { FeedbackKind } from '../app/feedback'
@@ -72,4 +72,22 @@ export function haptic(kind: FeedbackKind) {
 /** A focus() from code does not open the soft keyboard in the WebView; ask for it explicitly. */
 export function showKeyboard() {
   void Keyboard.show().catch(() => {})
+}
+
+interface SpeechPlugin {
+  speechAvailable(): Promise<{ available: boolean }>
+  recognizeSpeech(options: { prompt: string }): Promise<{ text: string }>
+}
+const KorbSpeech = registerPlugin<SpeechPlugin>('KorbBridge')
+
+export async function speechAvailable(): Promise<boolean> {
+  try {
+    return (await KorbSpeech.speechAvailable()).available
+  } catch {
+    return false
+  }
+}
+
+export async function recognizeSpeech(prompt: string): Promise<string> {
+  return (await KorbSpeech.recognizeSpeech({ prompt })).text ?? ''
 }

@@ -1,12 +1,17 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { FOCUS_ADD_EVENT } from '../app/actions'
-import { showKeyboard } from '../app/platform'
+import { feedback } from '../app/feedback'
+import { recognizeSpeech, showKeyboard, speechAvailable } from '../app/platform'
+import { useTemplates } from '../data/hooks'
+import { applyTemplate, removeAdded } from '../data/snapshots'
+import { speechToLines } from '../domain/speech'
+import type { Template } from '../domain/types'
 import { addParsed, addText, type AddResult } from '../data/items'
 import { frequent, suggest, type Suggestion } from '../data/products'
 import { categorize } from '../domain/categorize'
 import { formatQty, normalizeName, parseEntry } from '../domain/parse'
 import type { Category, Product } from '../domain/types'
-import { IconPlus } from '../ui/icons'
+import { IconMic, IconPlus, IconTemplate } from '../ui/icons'
 import { useToast } from '../ui/toastContext'
 
 interface Props {
@@ -37,6 +42,17 @@ export function AddBar({ listId, products, categories, openKeys, onAdded }: Prop
   const [text, setText] = useState('')
   const [focused, setFocused] = useState(false)
   const [hl, setHl] = useState(-1)
+  const [listening, setListening] = useState(false)
+  const [canSpeak, setCanSpeak] = useState(false)
+  const templates = useTemplates() ?? []
+
+  useEffect(() => {
+    let alive = true
+    void speechAvailable().then((ok) => alive && setCanSpeak(ok))
+    return () => {
+      alive = false
+    }
+  }, [])
 
   const catById = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories])
   const parsed = useMemo(() => parseEntry(text), [text])
@@ -87,6 +103,37 @@ export function AddBar({ listId, products, categories, openKeys, onAdded }: Prop
     report(r ? [r] : [])
   }
 
+  /** Template chip: everything from the template onto the list, with undo for what was new. */
+  const insertTemplate = async (t: Template) => {
+    const r = await toast.guard(() => applyTemplate(listId, t.id))
+    if (!r?.length) return
+    report(r)
+    const fresh = r.filter((x) => x.kind === 'added').length
+    toast.undo(`„${t.name}“: ${fresh} neu, ${r.length - fresh} schon drauf`, () => void removeAdded(r))
+  }
+
+  /** Mic: "Milch, zwei Eier und Butter" → three articles. */
+  const listen = async () => {
+    if (listening) return
+    setListening(true)
+    feedback('threshold')
+    try {
+      const transcript = await toast.guard(() => recognizeSpeech())
+      const lines = speechToLines(transcript ?? '')
+      if (!lines.length) {
+        if (transcript) toast.show(`Nicht verstanden: „${transcript}“`)
+        return
+      }
+      const r = await toast.guard(() => addText(listId, lines.join('\n')))
+      if (r?.length) {
+        report(r)
+        toast.undo(`🎙 ${r.map((x) => x.name).join(', ')}`, () => void removeAdded(r))
+      }
+    } finally {
+      setListening(false)
+    }
+  }
+
   const submit = async () => {
     if (hl >= 0 && rows[hl]) return pick(rows[hl])
     // Read the field itself, not the last render: Enter can arrive before React re-rendered the typed text.
@@ -100,7 +147,7 @@ export function AddBar({ listId, products, categories, openKeys, onAdded }: Prop
 
   const qtyLabel =
     parsed.qty !== undefined ? (parsed.unit ? formatQty(parsed.qty, parsed.unit) : `${formatQty(parsed.qty)} ×`) : ''
-  const open = focused && (rows.length > 0 || chips.length > 0)
+  const open = focused && (rows.length > 0 || chips.length > 0 || templates.length > 0)
   // Keep the input focused while tapping inside the panel (otherwise the keyboard flickers).
   const keepFocus = (e: React.PointerEvent | React.MouseEvent) => e.preventDefault()
 
@@ -136,6 +183,25 @@ export function AddBar({ listId, products, categories, openKeys, onAdded }: Prop
               })
             ) : (
               <>
+                {templates.length > 0 && (
+                  <>
+                    <div className="suggest-title">Vorlagen</div>
+                    <div className="chips">
+                      {templates.map((t) => (
+                        <button
+                          key={t.id}
+                          type="button"
+                          className="chip template"
+                          onClick={() => void insertTemplate(t)}
+                        >
+                          <IconTemplate />
+                          {t.name}
+                          <span className="chip-count">{t.items.length}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
                 <div className="suggest-title">Oft gekauft</div>
                 <div className="chips">
                   {chips.map((s) => (
@@ -199,6 +265,21 @@ export function AddBar({ listId, products, categories, openKeys, onAdded }: Prop
               }}
             />
             {qtyLabel && <span className="qty addbar-qty">{qtyLabel}</span>}
+            {!text && canSpeak && (
+              <button
+                type="button"
+                className={`mic-btn${listening ? ' listening' : ''}`}
+                aria-label={listening ? 'Hört zu …' : 'Per Sprache hinzufügen'}
+                onPointerDown={keepFocus}
+                onMouseDown={keepFocus}
+                onClick={(e) => {
+                  e.preventDefault()
+                  void listen()
+                }}
+              >
+                <IconMic />
+              </button>
+            )}
           </label>
           <button
             type="submit"

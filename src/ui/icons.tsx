@@ -137,3 +137,21 @@ export const IconUndo = () => (
     <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
   </Icon>
 )
+export const IconMic = () => (
+  <Icon>
+    <rect x="9" y="3" width="6" height="11" rx="3" />
+    <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
+  </Icon>
+)
+export const IconTemplate = () => (
+  <Icon size={16}>
+    <rect x="5" y="4" width="14" height="17" rx="2.5" />
+    <path d="M9 4.5V3h6v1.5M9 10h6M9 14h6M9 18h3" />
+  </Icon>
+)
+export const IconHistory = () => (
+  <Icon>
+    <path d="M3.5 12a8.5 8.5 0 1 0 2.5-6" />
+    <path d="M3 4v4h4M12 7.5V12l3 2" />
+  </Icon>
+)

@@ -70,3 +70,7 @@ Datenfluss:
 - **Shortcuts:** statisch „Artikel hinzufügen“ (`res/xml/shortcuts.xml`), dynamisch bis zu drei Listen.
 
 Im Browser simulieren (nur Dev-Server): `/?demo&action=add` und `/?demo=empty&share=<Text>`.
+
+## Spracheingabe (v0.5)
+
+`KorbBridgePlugin.recognizeSpeech` startet `RecognizerIntent.ACTION_RECOGNIZE_SPEECH` (de-DE, freie Sprache) und liefert den erkannten Text zurück; `speechAvailable` prüft, ob es dafür eine App gibt (`<queries>` im Manifest, Android 11+). Der System-Dialog nimmt selbst auf, Korb braucht deshalb keine `RECORD_AUDIO`-Berechtigung.

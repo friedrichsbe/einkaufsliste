@@ -191,3 +191,9 @@ Leert sich eine Kategorie, klappt die ganze Karte weich zu (`.group-wrap`, CSS `
 - **Schnell-Widget** (1×1): Quadrat in Akzentfarbe mit weißem „+“.
 - **Liste teilen:** Sheet mit „Nur offene / Mit Erledigtem“ und Vorschau. Format: `🛒 Name`, Gang-Überschriften mit Emoji, Artikel mit `▫️`, Erledigtes unter `✅ Im Korb` mit `✓`. Wird so ein Text wieder eingefügt, ergibt er dieselben Artikel.
 - **Teilen an Korb:** Sheet mit jeder erkannten Zeile (Kategorie-Farbe, Menge, Gang), antippbar zum Ab- und Anwählen. Plauder-Zeilen (enden auf `:`, `?`, `!`) sind vorab abgewählt. Wahl der Ziel-Liste, wenn es mehrere gibt.
+
+## 13. v0.5 – Vorlagen, Spracheingabe, Verlauf
+
+- **Spracheingabe:** Mikrofon im Eingabefeld (nur bei leerem Feld und wenn das Gerät Spracheingabe kann). Android öffnet den System-Sprachdialog (Google, de-DE, ohne Mikrofon-Berechtigung der App); im Browser die Web Speech API, der Knopf pulsiert grün, solange zugehört wird. „Milch, zwei Eier und ein Kilo Kartoffeln“ wird über `speechToLines` (`src/domain/speech.ts`) zu „Milch“, „2 Eier“, „1 kg Kartoffeln“; Zahlwörter, Einheiten und Füllwörter („ich brauche noch …“) werden umgesetzt. Hinweis-Toast mit dem Erkannten und Rückgängig.
+- **Vorlagen:** In der Listenauswahl „… als Vorlage speichern“ (alle Artikel der Liste ohne Haken, Duplikate einmal). In der Eingabeleiste stehen Vorlagen als grüne Chips über „Oft gekauft“; ein Tipp fügt alles ein (gleiche Regeln wie Tippen, Rückgängig entfernt nur Neues). Verwaltung unter Einstellungen → Vorlagen: umbenennen, einzelne Artikel entfernen, löschen, „Auf die Liste“.
+- **Einkaufsverlauf:** „Einkauf abschließen“ legt einen Eintrag an (Liste, Zeit, Artikel mit Menge); Rückgängig nimmt ihn wieder raus. Seite nach Tagen gruppiert („Heute“, „Gestern“, Datum), Karte aufklappen für die Artikel, „Wiederholen“ setzt sie auf die aktuelle Liste. Die letzten 100 Einkäufe bleiben.

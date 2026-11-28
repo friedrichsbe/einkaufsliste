@@ -45,3 +45,63 @@ export function showKeyboard() {
   const n = native()
   if (n) void n.then((b) => b.isNative() && b.showKeyboard())
 }
+
+// ---- Voice input (ROADMAP Etappe 4 #21) ----
+
+interface WebSpeech {
+  lang: string
+  interimResults: boolean
+  maxAlternatives: number
+  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null
+  onerror: ((e: { error: string }) => void) | null
+  onend: (() => void) | null
+  start(): void
+  abort(): void
+}
+
+function webSpeechCtor(): (new () => WebSpeech) | undefined {
+  const w = window as unknown as {
+    SpeechRecognition?: new () => WebSpeech
+    webkitSpeechRecognition?: new () => WebSpeech
+  }
+  return w.SpeechRecognition ?? w.webkitSpeechRecognition
+}
+
+/** Android: the system speech dialog (Google). Browser: Web Speech API where available (Chrome, Edge). */
+export async function speechAvailable(): Promise<boolean> {
+  const n = native()
+  if (n) {
+    const b = await n
+    if (b.isNative()) return b.speechAvailable()
+  }
+  return !!webSpeechCtor()
+}
+
+/** Listens once in German; resolves with the transcript ('' when cancelled or nothing was understood). */
+export async function recognizeSpeech(): Promise<string> {
+  const n = native()
+  if (n) {
+    const b = await n
+    if (b.isNative()) return b.recognizeSpeech('Was brauchst du?')
+  }
+  const Ctor = webSpeechCtor()
+  if (!Ctor) return ''
+  return new Promise((resolve, reject) => {
+    const rec = new Ctor()
+    rec.lang = 'de-DE'
+    rec.interimResults = false
+    rec.maxAlternatives = 1
+    let text = ''
+    rec.onresult = (e) => {
+      text = Array.from(e.results)
+        .map((r) => r[0]?.transcript ?? '')
+        .join(' ')
+    }
+    rec.onerror = (e) => {
+      if (e.error === 'no-speech' || e.error === 'aborted') resolve('')
+      else reject(new Error(e.error === 'not-allowed' ? 'Kein Zugriff aufs Mikrofon.' : `Spracheingabe: ${e.error}`))
+    }
+    rec.onend = () => resolve(text)
+    rec.start()
+  })
+}

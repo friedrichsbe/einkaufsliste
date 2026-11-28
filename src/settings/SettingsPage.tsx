@@ -253,12 +253,26 @@ export function SettingsPage() {
           )}
         </div>
 
-        <h2 className="card-title">Gelernte Artikel</h2>
+        <h2 className="card-title">Gemerkt</h2>
         <div className="card">
           <button type="button" className="card-row link" onClick={() => navigate('/settings/artikel')}>
             <span className="grow">
               {products.length} Artikel gemerkt
               <span className="sub">Für Vorschläge und Kategorien</span>
+            </span>
+            <IconChevronRight />
+          </button>
+          <button type="button" className="card-row link" onClick={() => navigate('/settings/vorlagen')}>
+            <span className="grow">
+              Vorlagen
+              <span className="sub">Feste Sets wie „Grundbedarf“ mit einem Tipp einfügen</span>
+            </span>
+            <IconChevronRight />
+          </button>
+          <button type="button" className="card-row link" onClick={() => navigate('/verlauf')}>
+            <span className="grow">
+              Einkaufsverlauf
+              <span className="sub">Abgeschlossene Einkäufe ansehen und wiederholen</span>
             </span>
             <IconChevronRight />
           </button>

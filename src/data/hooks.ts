@@ -18,3 +18,5 @@ export const useOpenCounts = () =>
     })
     return counts
   }, [])
+export const useTemplates = () => useLiveQuery(() => db.templates.orderBy('position').toArray(), [])
+export const useTrips = () => useLiveQuery(() => db.trips.orderBy('finishedAt').reverse().toArray(), [])

@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { feedback, motionReduced } from '../app/feedback'
 import { UpdateBanner } from '../app/UpdateBanner'
 import { useCategories, useItems, useLists, useProducts, useSettings } from '../data/hooks'
-import { clearChecked, deleteItem, restoreItems, setChecked, updateItem, type AddResult } from '../data/items'
+import { deleteItem, restoreItems, setChecked, updateItem, type AddResult } from '../data/items'
+import { finishShopping, undoFinish } from '../data/snapshots'
 import { updateSettings } from '../data/settings'
 import { groupOpen } from '../domain/share'
 import type { Item } from '../domain/types'
@@ -192,8 +193,12 @@ export function ListPage() {
     animateOut(
       done.map((i) => i.id),
       async () => {
-        const removed = await toast.guard(() => clearChecked(list.id))
-        if (removed?.length) toast.undo(`${removed.length} Artikel entfernt`, () => void restoreItems(removed))
+        const r = await toast.guard(() => finishShopping(list))
+        if (r?.removed.length)
+          toast.undo(
+            `Einkauf abgeschlossen · ${r.removed.length} Artikel im Verlauf`,
+            () => void undoFinish(r.removed, r.tripId),
+          )
       },
     )
   }

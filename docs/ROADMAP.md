@@ -39,7 +39,7 @@ Nativer Code (Kotlin) in `android/`, Brücke über ein eigenes Capacitor-Plugin 
 | 4 | Teilen an Korb: Text aus anderen Apps wird zu Artikeln. |
 | – | Liste teilen (WhatsApp, SMS, Mail) gibt es schon über ⇪. Ausbau: Auswahl „nur offene“ / „alle“ und eine hübschere Textform. |
 
-## Etappe 4 – Funktionen (v0.5.0)
+## Etappe 4 – Funktionen (v0.5.0) ✓
 
 | # | Inhalt |
 | --- | --- |

@@ -50,6 +50,27 @@ const settings = z.object({
   sounds: z.boolean().default(false),
 })
 
+const entry = z.object({
+  name: z.string(),
+  qty: z.number().optional(),
+  unit: z.string().optional(),
+  categoryId: z.string().optional(),
+})
+const template = z.object({
+  id: z.string(),
+  name: z.string(),
+  position: z.number(),
+  createdAt: z.number(),
+  items: z.array(entry),
+})
+const trip = z.object({
+  id: z.string(),
+  listId: z.string(),
+  listName: z.string(),
+  finishedAt: z.number(),
+  items: z.array(entry),
+})
+
 export const backupSchema = z.object({
   app: z.literal('korb'),
   formatVersion: z.literal(FORMAT_VERSION),
@@ -59,21 +80,30 @@ export const backupSchema = z.object({
   products: z.array(product),
   categories: z.array(category),
   settings: z.array(settings),
+  // Added in v0.5: older backups lack them.
+  templates: z.array(template).default([]),
+  trips: z.array(trip).default([]),
 })
 
 export type Backup = z.infer<typeof backupSchema>
 
 export async function exportBackup(): Promise<Backup> {
-  return db.transaction('r', [db.lists, db.items, db.products, db.categories, db.settings], async () => ({
-    app: 'korb' as const,
-    formatVersion: FORMAT_VERSION,
-    exportedAt: new Date().toISOString(),
-    lists: await db.lists.toArray(),
-    items: await db.items.toArray(),
-    products: await db.products.toArray(),
-    categories: await db.categories.toArray(),
-    settings: await db.settings.toArray(),
-  }))
+  return db.transaction(
+    'r',
+    [db.lists, db.items, db.products, db.categories, db.settings, db.templates, db.trips],
+    async () => ({
+      app: 'korb' as const,
+      formatVersion: FORMAT_VERSION,
+      exportedAt: new Date().toISOString(),
+      lists: await db.lists.toArray(),
+      items: await db.items.toArray(),
+      products: await db.products.toArray(),
+      categories: await db.categories.toArray(),
+      settings: await db.settings.toArray(),
+      templates: await db.templates.toArray(),
+      trips: await db.trips.toArray(),
+    }),
+  )
 }
 
 export function backupFilename(date = new Date()) {
@@ -91,19 +121,27 @@ export async function importBackup(json: string) {
   const parsed = backupSchema.safeParse(raw)
   if (!parsed.success) throw new Error('Die Datei ist kein Korb-Backup oder beschädigt.')
   const b = parsed.data
-  await db.transaction('rw', [db.lists, db.items, db.products, db.categories, db.settings], async () => {
-    await Promise.all([
-      db.lists.clear(),
-      db.items.clear(),
-      db.products.clear(),
-      db.categories.clear(),
-      db.settings.clear(),
-    ])
-    await db.lists.bulkAdd(b.lists)
-    await db.items.bulkAdd(b.items)
-    await db.products.bulkAdd(b.products)
-    await db.categories.bulkAdd(b.categories)
-    await db.settings.bulkAdd(b.settings)
-  })
+  await db.transaction(
+    'rw',
+    [db.lists, db.items, db.products, db.categories, db.settings, db.templates, db.trips],
+    async () => {
+      await Promise.all([
+        db.lists.clear(),
+        db.items.clear(),
+        db.products.clear(),
+        db.categories.clear(),
+        db.settings.clear(),
+        db.templates.clear(),
+        db.trips.clear(),
+      ])
+      await db.lists.bulkAdd(b.lists)
+      await db.items.bulkAdd(b.items)
+      await db.products.bulkAdd(b.products)
+      await db.categories.bulkAdd(b.categories)
+      await db.settings.bulkAdd(b.settings)
+      await db.templates.bulkAdd(b.templates)
+      await db.trips.bulkAdd(b.trips)
+    },
+  )
   await ensureSeed()
 }

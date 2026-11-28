@@ -54,3 +54,29 @@ export interface AppSettings {
   haptics: boolean
   sounds: boolean
 }
+
+/** An article as stored in templates and the shopping history (no list, no check state). */
+export interface EntrySnapshot {
+  name: string
+  qty?: number
+  unit?: string
+  categoryId?: Id
+}
+
+/** "Vorlage": a reusable set of articles, e.g. "Grundbedarf" or "Grillabend". */
+export interface Template {
+  id: Id
+  name: string
+  position: number
+  createdAt: number
+  items: EntrySnapshot[]
+}
+
+/** One finished shopping trip ("Einkauf abschließen"), for the history and "Wiederholen". */
+export interface Trip {
+  id: Id
+  listId: Id
+  listName: string
+  finishedAt: number
+  items: EntrySnapshot[]
+}

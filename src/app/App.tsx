@@ -7,7 +7,9 @@ import { ImportSheet } from '../list/ImportSheet'
 import { FOCUS_ADD_EVENT, onAppAction } from './actions'
 import { ListPage } from '../list/ListPage'
 import { ProductsPage } from '../settings/ProductsPage'
+import { HistoryPage } from '../settings/HistoryPage'
 import { SettingsPage } from '../settings/SettingsPage'
+import { TemplatesPage } from '../settings/TemplatesPage'
 import { ToastProvider } from '../ui/Toast'
 import { maybeSeedDemo } from './demo'
 import { setFeedbackPrefs } from './feedback'
@@ -84,6 +86,8 @@ function Shell() {
         <Route path="/" element={<ListPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/settings/artikel" element={<ProductsPage />} />
+        <Route path="/settings/vorlagen" element={<TemplatesPage />} />
+        <Route path="/verlauf" element={<HistoryPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <ImportSheet text={shared} onClose={() => setShared(null)} />
