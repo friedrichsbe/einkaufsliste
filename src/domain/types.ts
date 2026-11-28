@@ -84,3 +84,10 @@ export interface Trip {
   finishedAt: number
   items: EntrySnapshot[]
 }
+
+/** A scanned barcode and the name the user chose for it (Etappe 6): the next scan adds it right away. */
+export interface BarcodeEntry {
+  code: string
+  name: string
+  updatedAt: number
+}

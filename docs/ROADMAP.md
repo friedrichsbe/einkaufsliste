@@ -58,7 +58,7 @@ Bis auf das Zuhören reiner Web-Code. Alles respektiert „Weniger Animationen�
 | Korb am Listenende (im Scrollinhalt, nicht fest am Rand). Er füllt sich mit dem, was abgehakt wird – nicht mit dem, was auf der Liste steht – und fängt jeden abgehakten Artikel mit einem kleinen Hüpfer. Bei 100 % die bekannte Feier. |
 | Zuhören: Die Spracheingabe läuft in der App (Android `SpeechRecognizer`, Mikrofon-Berechtigung) statt im Google-Dialog. Der Korb lauscht, Schallbögen folgen der Lautstärke, der erkannte Text erscheint live in einer Sprechblase. Ohne Berechtigung bleibt der Systemdialog. |
 
-## Etappe 6 – Barcode (v0.7.0)
+## Etappe 6 – Barcode (v0.7.0) ✓
 
 | Inhalt |
 | --- |

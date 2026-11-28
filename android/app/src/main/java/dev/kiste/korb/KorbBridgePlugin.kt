@@ -22,6 +22,9 @@ import com.getcapacitor.annotation.ActivityCallback
 import com.getcapacitor.annotation.CapacitorPlugin
 import com.getcapacitor.annotation.Permission
 import com.getcapacitor.annotation.PermissionCallback
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 
 /**
  * Bridge between the web app (src/native/korbBridge.ts) and the native extras:
@@ -33,6 +36,7 @@ import com.getcapacitor.annotation.PermissionCallback
  *   listen() → in-app recogniser: { text } at the end, events "speechPartial" { text } and "speechLevel" { level 0…1 };
  *              without microphone permission it falls back to the system dialog
  *   stopListening() / cancelListening() → finish with what was heard / throw it away
+ *   scanBarcode() → { code } from the Google code scanner ("" when cancelled)
  */
 @CapacitorPlugin(
     name = "KorbBridge",
@@ -120,6 +124,20 @@ class KorbBridgePlugin : Plugin() {
 
     @PluginMethod
     fun recognizeSpeech(call: PluginCall) = launchDialog(call, call.getString("prompt"))
+
+    /** Google code scanner (Play services): own camera UI, no camera permission. { code } or "" when cancelled. */
+    @PluginMethod
+    fun scanBarcode(call: PluginCall) {
+        val host = activity ?: return call.reject("Keine Activity")
+        val options = GmsBarcodeScannerOptions.Builder()
+            .setBarcodeFormats(Barcode.FORMAT_EAN_13, Barcode.FORMAT_EAN_8, Barcode.FORMAT_UPC_A, Barcode.FORMAT_UPC_E)
+            .enableAutoZoom()
+            .build()
+        GmsBarcodeScanning.getClient(host, options).startScan()
+            .addOnSuccessListener { call.resolve(JSObject().put("code", it.rawValue ?: "")) }
+            .addOnCanceledListener { call.resolve(JSObject().put("code", "")) }
+            .addOnFailureListener { call.reject("Scanner nicht verfügbar: ${it.message ?: "Google Play-Dienste?"}") }
+    }
 
     @PluginMethod
     fun listen(call: PluginCall) {

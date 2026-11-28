@@ -205,3 +205,11 @@ Leert sich eine Kategorie, klappt die ganze Karte weich zu (`.group-wrap`, CSS `
 - **Listenende:** Solange etwas offen ist, sitzt ein kleiner Korb (112 px) unter der Liste und füllt sich mit dem Abgehakten: sechs Teile (Apfel, Milch, Möhre, Zitrone, Baguette, Flasche) erscheinen nach Anteil, jedes ploppt hinein, und jeder Haken lässt ihn kurz einfedern. Bei 100 % übernimmt die bekannte Feier mit vollem Korb.
 - **Zuhören:** Beim Mikrofon klappt über der Eingabeleiste ein Feld auf: links der Korb mit schief gelegtem Kopf und Schallbögen, die der Lautstärke folgen (im Browser ohne Pegel: sanftes Pulsieren), rechts eine Sprechblase mit dem Text, der gerade erkannt wird, darunter „Abbrechen“ und „Fertig“. Erneutes Tippen aufs Mikrofon = „Fertig“.
 - Alles Bewegte entfällt bei „Weniger Animationen“; die Zustände (Gesicht, Füllstand) bleiben.
+
+## 15. v0.7 – Barcode
+
+- **Knopf:** Strichcode-Symbol im leeren Eingabefeld, links vom Mikrofon (nur wenn das Gerät scannen kann: Android-App immer, Browser mit `BarcodeDetector` und Kamera, also Chrome auf Android).
+- **Scannen:** Android öffnet den Google-Scanner. Im Browser zeigt das Sheet „Barcode scannen“ die Kamera mit weißem Rahmen und wandernder grüner Linie; „Code eintippen“ (oder fehlende Kamera) führt zu einem Ziffernfeld.
+- **Bekannter Code:** Hat der Nutzer den Code schon einmal benannt, landet der Artikel sofort auf der Liste – Toast „Gescannt: Milch“ mit Rückgängig, kein Sheet.
+- **Neuer Code:** „Suche Produkt …“ mit Spinner, dann oben klein Code und „Produktname · Marke · Menge“ aus Open Food Facts (danach Open Beauty/Products Facts). Darunter „Auf die Liste als“ mit vorausgefülltem Namen und der erkannten Kategorie rechts im Feld, darunter bis zu drei Vorschlags-Chips: Katalogname („Milch“), Produktname ohne Marke und Packungsgröße, Gattungsname. Der Name ist frei änderbar, auch mit Menge („2 Milch“). „Hinzufügen“ merkt sich Code → Name (Tabelle `barcodes`, im Backup enthalten).
+- **Unbekannt/offline:** Hinweis „Wie heißt das? Korb merkt es sich“ und leeres Namensfeld. Ins Netz geht nur der Barcode.

@@ -111,3 +111,13 @@ export async function startSpeechNative(h: SpeechHandlers): Promise<SpeechSessio
     cancel: () => void KorbSpeech.cancelListening().catch(() => {}),
   }
 }
+
+interface ScanPlugin {
+  scanBarcode(): Promise<{ code: string }>
+}
+const KorbScan = registerPlugin<ScanPlugin>('KorbBridge')
+
+/** Google code scanner: its own camera screen, no camera permission for the app. '' when cancelled. */
+export async function scanBarcodeNative(): Promise<string> {
+  return (await KorbScan.scanBarcode()).code ?? ''
+}

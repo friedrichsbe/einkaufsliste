@@ -59,6 +59,11 @@ const entry = z.object({
   unit: z.string().optional(),
   categoryId: z.string().optional(),
 })
+const barcode = z.object({
+  code: z.string(),
+  name: z.string(),
+  updatedAt: z.number(),
+})
 const template = z.object({
   id: z.string(),
   name: z.string(),
@@ -86,6 +91,8 @@ export const backupSchema = z.object({
   // Added in v0.5: older backups lack them.
   templates: z.array(template).default([]),
   trips: z.array(trip).default([]),
+  // Added in v0.7.
+  barcodes: z.array(barcode).default([]),
 })
 
 export type Backup = z.infer<typeof backupSchema>
@@ -93,7 +100,7 @@ export type Backup = z.infer<typeof backupSchema>
 export async function exportBackup(): Promise<Backup> {
   return db.transaction(
     'r',
-    [db.lists, db.items, db.products, db.categories, db.settings, db.templates, db.trips],
+    [db.lists, db.items, db.products, db.categories, db.settings, db.templates, db.trips, db.barcodes],
     async () => ({
       app: 'korb' as const,
       formatVersion: FORMAT_VERSION,
@@ -105,6 +112,7 @@ export async function exportBackup(): Promise<Backup> {
       settings: await db.settings.toArray(),
       templates: await db.templates.toArray(),
       trips: await db.trips.toArray(),
+      barcodes: await db.barcodes.toArray(),
     }),
   )
 }
@@ -126,7 +134,7 @@ export async function importBackup(json: string) {
   const b = parsed.data
   await db.transaction(
     'rw',
-    [db.lists, db.items, db.products, db.categories, db.settings, db.templates, db.trips],
+    [db.lists, db.items, db.products, db.categories, db.settings, db.templates, db.trips, db.barcodes],
     async () => {
       await Promise.all([
         db.lists.clear(),
@@ -136,6 +144,7 @@ export async function importBackup(json: string) {
         db.settings.clear(),
         db.templates.clear(),
         db.trips.clear(),
+        db.barcodes.clear(),
       ])
       await db.lists.bulkAdd(b.lists)
       await db.items.bulkAdd(b.items)
@@ -144,6 +153,7 @@ export async function importBackup(json: string) {
       await db.settings.bulkAdd(b.settings)
       await db.templates.bulkAdd(b.templates)
       await db.trips.bulkAdd(b.trips)
+      await db.barcodes.bulkAdd(b.barcodes)
     },
   )
   await ensureSeed()

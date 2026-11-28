@@ -12,6 +12,8 @@ export interface CatalogEntry {
 export const CATALOG_ENTRIES: CatalogEntry[] = []
 /** Every spelling and its singular-ish variants → category. */
 const INDEX = new Map<string, string>()
+/** Every spelling and its variants → the catalogue entry (its suggested spelling). */
+const ENTRY_INDEX = new Map<string, CatalogEntry>()
 
 /** Crude German de-pluralisation, good enough for matching: Tomaten → tomate, Äpfel stays, Eier → eier. */
 function variants(key: string): string[] {
@@ -30,9 +32,13 @@ for (const [categoryId, block] of Object.entries(CATALOG)) {
       .map((s) => s.trim())
       .filter(Boolean)
     if (!spellings.length) continue
-    CATALOG_ENTRIES.push({ name: spellings[0], key: normalizeName(spellings[0]), categoryId })
+    const entry = { name: spellings[0], key: normalizeName(spellings[0]), categoryId }
+    CATALOG_ENTRIES.push(entry)
     for (const s of spellings) {
-      for (const v of variants(normalizeName(s))) if (!INDEX.has(v)) INDEX.set(v, categoryId)
+      for (const v of variants(normalizeName(s))) {
+        if (!INDEX.has(v)) INDEX.set(v, categoryId)
+        if (!ENTRY_INDEX.has(v)) ENTRY_INDEX.set(v, entry)
+      }
     }
   }
 }
@@ -74,4 +80,24 @@ export function categorize(name: string): string {
     if (hit) return hit
   }
   return OTHER
+}
+
+/**
+ * The catalogue article a product name boils down to, by the longest known ending of its words from the back:
+ * "Frische Alpenmilch" → Milch, "Bio Bergkäse" → Käse. Undefined when nothing fits.
+ */
+export function catalogMatch(name: string): CatalogEntry | undefined {
+  const words = normalizeName(name)
+    .split(/[s-]+/)
+    .filter((w) => w.length >= SUFFIX_MIN)
+  for (let i = words.length - 1; i >= 0; i--) {
+    const w = words[i]
+    for (let s = 0; s <= w.length - SUFFIX_MIN; s++) {
+      for (const v of variants(w.slice(s))) {
+        const hit = ENTRY_INDEX.get(v)
+        if (hit) return hit
+      }
+    }
+  }
+  return undefined
 }

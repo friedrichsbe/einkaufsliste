@@ -17,6 +17,7 @@ export type Feature =
   | 'history'
   | 'wake'
   | 'pet'
+  | 'scan'
 
 export interface Tip {
   id: string
@@ -81,6 +82,12 @@ export const TIPS: Tip[] = [
   {
     id: 'share-in',
     text: 'Text in einer anderen App markieren, „Teilen“ → Korb: schon steht er auf der Liste.',
+    nativeOnly: true,
+  },
+  {
+    id: 'scan',
+    text: 'Packung leer? Tipp auf den Strichcode-Knopf im Eingabefeld und scanne sie – beim zweiten Mal geht’s sofort.',
+    feature: 'scan',
     nativeOnly: true,
   },
   { id: 'backup', text: 'Sicherung in den Einstellungen exportieren – dann ist beim Handywechsel nichts weg.' },

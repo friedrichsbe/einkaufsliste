@@ -2364,3 +2364,181 @@ select.field {
   transform: scaleY(calc(0.7 + var(--level, 0) * 1.3));
   transition: transform 90ms linear;
 }
+
+/* ==========================================================================
+   Etappe 6 – Barcode
+   ========================================================================== */
+
+.scan-btn {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: var(--muted);
+}
+
+.scan-btn.with-mic {
+  right: 44px;
+}
+
+.scan-btn:active {
+  background: var(--pressed);
+}
+
+.two-tools .addbar-field .field {
+  padding-right: 96px;
+}
+
+.scan-cam {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background: #000;
+}
+
+.scan-cam video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.scan-frame {
+  position: absolute;
+  inset: 28% 12%;
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  border-radius: 14px;
+  box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.35);
+}
+
+.scan-frame::after {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 50%;
+  height: 2px;
+  background: var(--accent);
+  animation: scanline 1.6s ease-in-out infinite;
+}
+
+@keyframes scanline {
+  0%,
+  100% {
+    transform: translateY(-28px);
+  }
+  50% {
+    transform: translateY(28px);
+  }
+}
+
+.scan-hint,
+.scan-note {
+  margin: var(--space-3) 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.scan-note {
+  font-size: 13px;
+  margin-bottom: 0;
+}
+
+.scan-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.scan-found {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 0 var(--space-4);
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.scan-code {
+  color: var(--faint);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.scan-label {
+  margin-bottom: var(--space-2);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.scan-name {
+  position: relative;
+}
+
+.scan-name .field {
+  width: 100%;
+  font-size: 17px;
+  font-weight: 600;
+  padding-right: 128px;
+}
+
+.scan-cat {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 116px;
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.scan-chips {
+  margin-top: var(--space-3);
+  padding: 0;
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--accent-subtle);
+  color: var(--accent-text);
+  box-shadow: inset 0 0 0 1px var(--accent-border);
+}
+
+.scan-looking {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6) 0;
+  color: var(--muted);
+}
+
+.spinner {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2.5px solid var(--surface-3);
+  border-top-color: var(--accent);
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

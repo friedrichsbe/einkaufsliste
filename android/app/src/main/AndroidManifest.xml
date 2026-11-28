@@ -42,6 +42,11 @@
                 android:resource="@xml/shortcuts" />
         </activity>
 
+        <!-- Download the barcode scanner module with the app instead of on first scan (Etappe 6). -->
+        <meta-data
+            android:name="com.google.mlkit.vision.DEPENDENCIES"
+            android:value="barcode_ui" />
+
         <!-- Home-screen widgets (ListWidget.kt, QuickAddWidget.kt). -->
         <receiver
             android:name=".ListWidget"

@@ -155,3 +155,8 @@ export const IconHistory = () => (
     <path d="M3 4v4h4M12 7.5V12l3 2" />
   </Icon>
 )
+export const IconBarcode = () => (
+  <Icon>
+    <path d="M4 7V5.5A1.5 1.5 0 0 1 5.5 4H7M17 4h1.5A1.5 1.5 0 0 1 20 5.5V7M20 17v1.5a1.5 1.5 0 0 1-1.5 1.5H17M7 20H5.5A1.5 1.5 0 0 1 4 18.5V17M8 8v8M11 8v8M14 8v8M17 8v8" />
+  </Icon>
+)

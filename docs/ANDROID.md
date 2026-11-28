@@ -80,3 +80,7 @@ Im Browser simulieren (nur Dev-Server): `/?demo&action=add` und `/?demo=empty&sh
 `KorbBridgePlugin.listen` nutzt `android.speech.SpeechRecognizer` direkt in der App (de-DE, `EXTRA_PARTIAL_RESULTS`). Während des Sprechens gehen die Events `speechPartial` (`{ text }`) und `speechLevel` (`{ level }`, 0…1 aus `onRmsChanged`, höchstens alle 70 ms) an die Web-App; am Ende löst `listen()` mit `{ text }` auf. `stopListening` beendet mit dem bisher Gehörten, `cancelListening` verwirft. Geht die App in den Hintergrund, wird das Mikrofon freigegeben.
 
 Dafür fragt Korb beim ersten Mikrofon-Tipp nach `RECORD_AUDIO` (Capacitor-Alias `microphone`). Wird sie abgelehnt oder gibt es keinen Erkennungsdienst, startet `listen()` stattdessen den bisherigen System-Dialog (`recognizeSpeech`) – ohne Berechtigung. Im Manifest steht dafür zusätzlich `<queries>` für `android.speech.RecognitionService`.
+
+## Barcode (v0.7)
+
+`KorbBridgePlugin.scanBarcode` öffnet den Google Code Scanner (`com.google.android.gms:play-services-code-scanner`, EAN-13/EAN-8/UPC-A/UPC-E, Auto-Zoom) und liefert `{ code }`, bei Abbruch `""`. Der Scanner läuft in Google Play-Diensten mit eigener Kamera-Oberfläche – Korb braucht keine `CAMERA`-Berechtigung. Das Manifest-Meta-Data `com.google.mlkit.vision.DEPENDENCIES = barcode_ui` lässt das Modul schon bei der Installation laden statt beim ersten Scan. Ohne Play-Dienste lehnt der Aufruf ab, die App zeigt die Meldung als Toast.

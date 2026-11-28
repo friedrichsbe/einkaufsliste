@@ -1,7 +1,15 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { FOCUS_ADD_EVENT } from '../app/actions'
 import { feedback } from '../app/feedback'
-import { showKeyboard, speechAvailable, startSpeech, type SpeechSession } from '../app/platform'
+import {
+  scanAvailable,
+  scanNative,
+  showKeyboard,
+  speechAvailable,
+  startSpeech,
+  type SpeechSession,
+} from '../app/platform'
+import { findBarcode } from '../data/barcodes'
 import { useTemplates } from '../data/hooks'
 import { applyTemplate, removeAdded } from '../data/snapshots'
 import { markUsed } from '../data/settings'
@@ -13,7 +21,8 @@ import { categorize } from '../domain/categorize'
 import { formatQty, normalizeName, parseEntry } from '../domain/parse'
 import type { Category, Product } from '../domain/types'
 import { Buddy } from '../ui/Buddy'
-import { IconMic, IconPlus, IconTemplate } from '../ui/icons'
+import { IconBarcode, IconMic, IconPlus, IconTemplate } from '../ui/icons'
+import { ScanSheet } from './ScanSheet'
 import { useToast } from '../ui/toastContext'
 
 interface Props {
@@ -46,6 +55,14 @@ export function AddBar({ listId, products, categories, openKeys, onAdded }: Prop
   const [hl, setHl] = useState(-1)
   const [listening, setListening] = useState(false)
   const [canSpeak, setCanSpeak] = useState(false)
+  const [canScan, setCanScan] = useState(false)
+  const [scanStart, setScanStart] = useState<'camera' | string | null>(null)
+  // Each scan gets a fresh sheet (key), so no state carries over.
+  const [scanRun, setScanRun] = useState(0)
+  const openScan = (start: 'camera' | string) => {
+    setScanRun((n) => n + 1)
+    setScanStart(start)
+  }
   const [heard, setHeard] = useState('')
   const [level, setLevel] = useState<number | null>(null)
   const session = useRef<SpeechSession | null>(null)
@@ -54,6 +71,7 @@ export function AddBar({ listId, products, categories, openKeys, onAdded }: Prop
   useEffect(() => {
     let alive = true
     void speechAvailable().then((ok) => alive && setCanSpeak(ok))
+    void scanAvailable().then((ok) => alive && setCanScan(ok))
     return () => {
       alive = false
     }
@@ -106,6 +124,33 @@ export function AddBar({ listId, products, categories, openKeys, onAdded }: Prop
     reset()
     const r = await toast.guard(() => addParsed(listId, entry, s.categoryId))
     report(r ? [r] : [])
+  }
+
+  /** A barcode named before goes straight onto the list (with undo). */
+  const addKnown = async (code: string) => {
+    const known = await findBarcode(code)
+    if (!known) return false
+    setScanStart(null)
+    const r = await toast.guard(() => addParsed(listId, parseEntry(known.name)))
+    if (r) {
+      onAdded([r])
+      toast.undo(`Gescannt: ${r.name}`, () => void removeAdded([r]))
+    }
+    return true
+  }
+
+  /** Barcode: Android scans in the Google scanner first; the browser scans inside the sheet. */
+  const scan = async () => {
+    feedback('threshold')
+    void markUsed('scan')
+    const code = await toast.guard(() => scanNative())
+    if (code === undefined) return
+    if (code === null) {
+      openScan('camera')
+      return
+    }
+    if (!code || (await addKnown(code))) return
+    openScan(code)
   }
 
   /** Template chip: everything from the template onto the list, with undo for what was new. */
@@ -172,179 +217,210 @@ export function AddBar({ listId, products, categories, openKeys, onAdded }: Prop
   const keepFocus = (e: React.PointerEvent | React.MouseEvent) => e.preventDefault()
 
   return (
-    <div className="addbar-wrap">
-      <div className="addbar-inner">
-        {listening && (
-          <div
-            className={`listen-panel${level === null ? ' no-level' : ''}`}
-            style={{ ['--level' as string]: level ?? 0.4 }}
-            role="status"
-            aria-live="polite"
-            onPointerDown={keepFocus}
-            onMouseDown={keepFocus}
-          >
-            <Buddy mood="listening" />
-            <div className="listen-side">
-              <div className={`speech-bubble${heard ? '' : ' placeholder'}`}>
-                {heard || 'Ich höre … Was brauchst du?'}
-              </div>
-              <div className="listen-actions">
-                <button type="button" className="btn ghost small" onClick={() => session.current?.cancel()}>
-                  Abbrechen
-                </button>
-                <button type="button" className="btn primary small" onClick={() => session.current?.stop()}>
-                  Fertig
-                </button>
+    <>
+      <div className={`addbar-wrap${canScan && canSpeak ? ' two-tools' : ''}`}>
+        <div className="addbar-inner">
+          {listening && (
+            <div
+              className={`listen-panel${level === null ? ' no-level' : ''}`}
+              style={{ ['--level' as string]: level ?? 0.4 }}
+              role="status"
+              aria-live="polite"
+              onPointerDown={keepFocus}
+              onMouseDown={keepFocus}
+            >
+              <Buddy mood="listening" />
+              <div className="listen-side">
+                <div className={`speech-bubble${heard ? '' : ' placeholder'}`}>
+                  {heard || 'Ich höre … Was brauchst du?'}
+                </div>
+                <div className="listen-actions">
+                  <button type="button" className="btn ghost small" onClick={() => session.current?.cancel()}>
+                    Abbrechen
+                  </button>
+                  <button type="button" className="btn primary small" onClick={() => session.current?.stop()}>
+                    Fertig
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
-        )}
-        {open && (
-          <div
-            className="suggest"
-            onPointerDown={keepFocus}
-            onMouseDown={keepFocus}
-            role="listbox"
-            aria-label="Vorschläge"
-          >
-            {query ? (
-              rows.map((s, i) => {
-                const cat = catById.get(s.categoryId)
-                const isNew = 'isNew' in s
-                return (
-                  <button
-                    key={`${s.key}-${isNew ? 'new' : s.source}`}
-                    type="button"
-                    role="option"
-                    aria-selected={i === hl}
-                    className={`suggest-row${isNew ? ' new' : ''}${i === hl ? ' hl' : ''}`}
-                    onClick={() => void pick(s)}
-                  >
-                    <span className="dot" style={{ ['--c' as string]: cat?.color }} />
-                    <span className="s-name">{isNew ? `„${s.name}“ hinzufügen` : highlight(s.name, query)}</span>
-                    <span className="s-cat">{cat?.name}</span>
-                  </button>
-                )
-              })
-            ) : (
-              <>
-                {templates.length > 0 && (
-                  <>
-                    <div className="suggest-title">Vorlagen</div>
-                    <div className="chips">
-                      {templates.map((t) => (
-                        <button
-                          key={t.id}
-                          type="button"
-                          className="chip template"
-                          onClick={() => void insertTemplate(t)}
-                        >
-                          <IconTemplate />
-                          {t.name}
-                          <span className="chip-count">{t.items.length}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </>
-                )}
-                <div className="suggest-title">Oft gekauft</div>
-                <div className="chips">
-                  {chips.map((s) => (
-                    <button key={s.key} type="button" className="chip" onClick={() => void pick(s)}>
-                      <span className="dot" style={{ ['--c' as string]: catById.get(s.categoryId)?.color }} />
-                      {s.name}
+          )}
+          {open && (
+            <div
+              className="suggest"
+              onPointerDown={keepFocus}
+              onMouseDown={keepFocus}
+              role="listbox"
+              aria-label="Vorschläge"
+            >
+              {query ? (
+                rows.map((s, i) => {
+                  const cat = catById.get(s.categoryId)
+                  const isNew = 'isNew' in s
+                  return (
+                    <button
+                      key={`${s.key}-${isNew ? 'new' : s.source}`}
+                      type="button"
+                      role="option"
+                      aria-selected={i === hl}
+                      className={`suggest-row${isNew ? ' new' : ''}${i === hl ? ' hl' : ''}`}
+                      onClick={() => void pick(s)}
+                    >
+                      <span className="dot" style={{ ['--c' as string]: cat?.color }} />
+                      <span className="s-name">{isNew ? `„${s.name}“ hinzufügen` : highlight(s.name, query)}</span>
+                      <span className="s-cat">{cat?.name}</span>
                     </button>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
-        )}
-        <form
-          className="addbar"
-          onSubmit={(e) => {
-            e.preventDefault()
-            void submit()
-          }}
-        >
-          <label className="addbar-field">
-            <span className="visually-hidden">Artikel hinzufügen</span>
-            <input
-              ref={input}
-              className="field"
-              value={text}
-              placeholder="Artikel hinzufügen …"
-              enterKeyHint="done"
-              autoComplete="off"
-              autoCorrect="off"
-              spellCheck={false}
-              onChange={(e) => {
-                setText(e.target.value)
-                setHl(-1)
-              }}
-              onFocus={() => setFocused(true)}
-              onBlur={() => setFocused(false)}
-              onKeyDown={(e) => {
-                if (e.key === 'ArrowDown') {
-                  e.preventDefault()
-                  setHl((h) => Math.min(rows.length - 1, h + 1))
-                } else if (e.key === 'ArrowUp') {
-                  e.preventDefault()
-                  setHl((h) => Math.max(-1, h - 1))
-                } else if (e.key === 'Escape') {
-                  if (text) setText('')
-                  else input.current?.blur()
-                }
-              }}
-              onPaste={(e) => {
-                // A single-line input would swallow the line breaks: several lines = several articles.
-                const pasted = e.clipboardData.getData('text')
-                if (!/\r?\n/.test(pasted.trim())) return
-                e.preventDefault()
-                reset()
-                void markUsed('multiline')
-                void toast
-                  .guard(() => addText(listId, pasted))
-                  .then((r) => {
-                    if (r?.length) toast.show(`${r.length} Artikel hinzugefügt`)
-                  })
-              }}
-            />
-            {qtyLabel && <span className="qty addbar-qty">{qtyLabel}</span>}
-            {!text && canSpeak && (
-              <button
-                type="button"
-                className={`mic-btn${listening ? ' listening' : ''}`}
-                aria-label={listening ? 'Hört zu …' : 'Per Sprache hinzufügen'}
-                onPointerDown={keepFocus}
-                onMouseDown={keepFocus}
-                onClick={(e) => {
-                  e.preventDefault()
-                  void listen()
-                }}
-              >
-                <IconMic />
-              </button>
-            )}
-          </label>
-          <button
-            type="submit"
-            className="add-btn"
-            aria-label="Hinzufügen"
-            onPointerDown={keepFocus}
-            onMouseDown={keepFocus}
-            onClick={(e) => {
-              // Enter in the field also lands here (implicit submission): judge by the field, not the last render.
-              if (!input.current?.value.trim()) {
-                e.preventDefault()
-                refocus()
-              }
+                  )
+                })
+              ) : (
+                <>
+                  {templates.length > 0 && (
+                    <>
+                      <div className="suggest-title">Vorlagen</div>
+                      <div className="chips">
+                        {templates.map((t) => (
+                          <button
+                            key={t.id}
+                            type="button"
+                            className="chip template"
+                            onClick={() => void insertTemplate(t)}
+                          >
+                            <IconTemplate />
+                            {t.name}
+                            <span className="chip-count">{t.items.length}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                  <div className="suggest-title">Oft gekauft</div>
+                  <div className="chips">
+                    {chips.map((s) => (
+                      <button key={s.key} type="button" className="chip" onClick={() => void pick(s)}>
+                        <span className="dot" style={{ ['--c' as string]: catById.get(s.categoryId)?.color }} />
+                        {s.name}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+          <form
+            className="addbar"
+            onSubmit={(e) => {
+              e.preventDefault()
+              void submit()
             }}
           >
-            <IconPlus />
-          </button>
-        </form>
+            <label className="addbar-field">
+              <span className="visually-hidden">Artikel hinzufügen</span>
+              <input
+                ref={input}
+                className="field"
+                value={text}
+                placeholder="Artikel hinzufügen …"
+                enterKeyHint="done"
+                autoComplete="off"
+                autoCorrect="off"
+                spellCheck={false}
+                onChange={(e) => {
+                  setText(e.target.value)
+                  setHl(-1)
+                }}
+                onFocus={() => setFocused(true)}
+                onBlur={() => setFocused(false)}
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowDown') {
+                    e.preventDefault()
+                    setHl((h) => Math.min(rows.length - 1, h + 1))
+                  } else if (e.key === 'ArrowUp') {
+                    e.preventDefault()
+                    setHl((h) => Math.max(-1, h - 1))
+                  } else if (e.key === 'Escape') {
+                    if (text) setText('')
+                    else input.current?.blur()
+                  }
+                }}
+                onPaste={(e) => {
+                  // A single-line input would swallow the line breaks: several lines = several articles.
+                  const pasted = e.clipboardData.getData('text')
+                  if (!/\r?\n/.test(pasted.trim())) return
+                  e.preventDefault()
+                  reset()
+                  void markUsed('multiline')
+                  void toast
+                    .guard(() => addText(listId, pasted))
+                    .then((r) => {
+                      if (r?.length) toast.show(`${r.length} Artikel hinzugefügt`)
+                    })
+                }}
+              />
+              {qtyLabel && <span className="qty addbar-qty">{qtyLabel}</span>}
+              {!text && canScan && (
+                <button
+                  type="button"
+                  className={`scan-btn${canSpeak ? ' with-mic' : ''}`}
+                  aria-label="Barcode scannen"
+                  onPointerDown={keepFocus}
+                  onMouseDown={keepFocus}
+                  onClick={(e) => {
+                    e.preventDefault()
+                    void scan()
+                  }}
+                >
+                  <IconBarcode />
+                </button>
+              )}
+              {!text && canSpeak && (
+                <button
+                  type="button"
+                  className={`mic-btn${listening ? ' listening' : ''}`}
+                  aria-label={listening ? 'Hört zu …' : 'Per Sprache hinzufügen'}
+                  onPointerDown={keepFocus}
+                  onMouseDown={keepFocus}
+                  onClick={(e) => {
+                    e.preventDefault()
+                    void listen()
+                  }}
+                >
+                  <IconMic />
+                </button>
+              )}
+            </label>
+            <button
+              type="submit"
+              className="add-btn"
+              aria-label="Hinzufügen"
+              onPointerDown={keepFocus}
+              onMouseDown={keepFocus}
+              onClick={(e) => {
+                // Enter in the field also lands here (implicit submission): judge by the field, not the last render.
+                if (!input.current?.value.trim()) {
+                  e.preventDefault()
+                  refocus()
+                }
+              }}
+            >
+              <IconPlus />
+            </button>
+          </form>
+        </div>
       </div>
-    </div>
+      {scanStart !== null && (
+        <ScanSheet
+          key={scanRun}
+          start={scanStart}
+          listId={listId}
+          categories={categories}
+          onClose={() => setScanStart(null)}
+          onKnown={addKnown}
+          onAdded={(r, name) => {
+            report(r)
+            toast.undo(`Gescannt: ${name}`, () => void removeAdded(r))
+          }}
+        />
+      )}
+    </>
   )
 }

@@ -136,3 +136,39 @@ export async function startSpeech(h: SpeechHandlers = {}): Promise<SpeechSession
     },
   }
 }
+
+// ---- Barcode scanning (ROADMAP Etappe 6) ----
+
+const WEB_FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e']
+
+/** Android: Google code scanner (Play services). Browser: BarcodeDetector + camera (Chrome on Android). */
+export async function scanAvailable(): Promise<boolean> {
+  const n = native()
+  if (n) {
+    const b = await n
+    if (b.isNative()) return true
+  }
+  const BD = (window as unknown as { BarcodeDetector?: { getSupportedFormats(): Promise<string[]> } }).BarcodeDetector
+  if (!BD || !navigator.mediaDevices?.getUserMedia) return false
+  try {
+    const formats = await BD.getSupportedFormats()
+    return WEB_FORMATS.some((f) => formats.includes(f))
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Android only: opens the system scanner and resolves with the code ('' when cancelled). Returns null in the browser,
+ * where the scan sheet runs the camera itself (see ScanSheet).
+ */
+export async function scanNative(): Promise<string | null> {
+  const n = native()
+  if (n) {
+    const b = await n
+    if (b.isNative()) return b.scanBarcodeNative()
+  }
+  return null
+}
+
+export const WEB_BARCODE_FORMATS = WEB_FORMATS

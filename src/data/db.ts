@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
-import type { AppSettings, Category, Item, Product, ShoppingList, Template, Trip } from '../domain/types'
+import type { AppSettings, BarcodeEntry, Category, Item, Product, ShoppingList, Template, Trip } from '../domain/types'
 
 export class KorbDb extends Dexie {
   lists!: EntityTable<ShoppingList, 'id'>
@@ -9,6 +9,7 @@ export class KorbDb extends Dexie {
   settings!: EntityTable<AppSettings, 'key'>
   templates!: EntityTable<Template, 'id'>
   trips!: EntityTable<Trip, 'id'>
+  barcodes!: EntityTable<BarcodeEntry, 'code'>
 
   constructor(name = 'korb') {
     super(name)
@@ -23,6 +24,10 @@ export class KorbDb extends Dexie {
     this.version(2).stores({
       templates: 'id, position',
       trips: 'id, finishedAt, listId',
+    })
+    // v3 (Etappe 6): barcode → chosen name.
+    this.version(3).stores({
+      barcodes: 'code',
     })
   }
 }
