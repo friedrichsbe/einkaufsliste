@@ -48,6 +48,9 @@ const settings = z.object({
   reducedMotion: z.boolean().default(false),
   haptics: z.boolean().default(true),
   sounds: z.boolean().default(false),
+  // Added in v0.6.
+  tips: z.boolean().default(true),
+  usedFeatures: z.array(z.string()).default([]),
 })
 
 const entry = z.object({

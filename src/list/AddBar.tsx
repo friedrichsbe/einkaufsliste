@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { FOCUS_ADD_EVENT } from '../app/actions'
 import { feedback } from '../app/feedback'
-import { recognizeSpeech, showKeyboard, speechAvailable } from '../app/platform'
+import { showKeyboard, speechAvailable, startSpeech, type SpeechSession } from '../app/platform'
 import { useTemplates } from '../data/hooks'
 import { applyTemplate, removeAdded } from '../data/snapshots'
+import { markUsed } from '../data/settings'
 import { speechToLines } from '../domain/speech'
 import type { Template } from '../domain/types'
 import { addParsed, addText, type AddResult } from '../data/items'
@@ -11,6 +12,7 @@ import { frequent, suggest, type Suggestion } from '../data/products'
 import { categorize } from '../domain/categorize'
 import { formatQty, normalizeName, parseEntry } from '../domain/parse'
 import type { Category, Product } from '../domain/types'
+import { Buddy } from '../ui/Buddy'
 import { IconMic, IconPlus, IconTemplate } from '../ui/icons'
 import { useToast } from '../ui/toastContext'
 
@@ -44,6 +46,9 @@ export function AddBar({ listId, products, categories, openKeys, onAdded }: Prop
   const [hl, setHl] = useState(-1)
   const [listening, setListening] = useState(false)
   const [canSpeak, setCanSpeak] = useState(false)
+  const [heard, setHeard] = useState('')
+  const [level, setLevel] = useState<number | null>(null)
+  const session = useRef<SpeechSession | null>(null)
   const templates = useTemplates() ?? []
 
   useEffect(() => {
@@ -105,6 +110,7 @@ export function AddBar({ listId, products, categories, openKeys, onAdded }: Prop
 
   /** Template chip: everything from the template onto the list, with undo for what was new. */
   const insertTemplate = async (t: Template) => {
+    void markUsed('template')
     const r = await toast.guard(() => applyTemplate(listId, t.id))
     if (!r?.length) return
     report(r)
@@ -112,13 +118,23 @@ export function AddBar({ listId, products, categories, openKeys, onAdded }: Prop
     toast.undo(`„${t.name}“: ${fresh} neu, ${r.length - fresh} schon drauf`, () => void removeAdded(r))
   }
 
-  /** Mic: "Milch, zwei Eier und Butter" → three articles. */
+  /** Mic: "Milch, zwei Eier und Butter" → three articles. The Korb listens in a bubble above the bar. */
   const listen = async () => {
-    if (listening) return
+    if (listening) {
+      session.current?.stop()
+      return
+    }
     setListening(true)
+    setHeard('')
+    setLevel(null)
     feedback('threshold')
+    void markUsed('voice')
     try {
-      const transcript = await toast.guard(() => recognizeSpeech())
+      const transcript = await toast.guard(async () => {
+        const s = await startSpeech({ onPartial: setHeard, onLevel: setLevel })
+        session.current = s
+        return s.done
+      })
       const lines = speechToLines(transcript ?? '')
       if (!lines.length) {
         if (transcript) toast.show(`Nicht verstanden: „${transcript}“`)
@@ -130,9 +146,13 @@ export function AddBar({ listId, products, categories, openKeys, onAdded }: Prop
         toast.undo(`🎙 ${r.map((x) => x.name).join(', ')}`, () => void removeAdded(r))
       }
     } finally {
+      session.current = null
       setListening(false)
     }
   }
+
+  // Leaving the screen mid-sentence: stop the microphone.
+  useEffect(() => () => session.current?.cancel(), [])
 
   const submit = async () => {
     if (hl >= 0 && rows[hl]) return pick(rows[hl])
@@ -147,13 +167,38 @@ export function AddBar({ listId, products, categories, openKeys, onAdded }: Prop
 
   const qtyLabel =
     parsed.qty !== undefined ? (parsed.unit ? formatQty(parsed.qty, parsed.unit) : `${formatQty(parsed.qty)} ×`) : ''
-  const open = focused && (rows.length > 0 || chips.length > 0 || templates.length > 0)
+  const open = !listening && focused && (rows.length > 0 || chips.length > 0 || templates.length > 0)
   // Keep the input focused while tapping inside the panel (otherwise the keyboard flickers).
   const keepFocus = (e: React.PointerEvent | React.MouseEvent) => e.preventDefault()
 
   return (
     <div className="addbar-wrap">
       <div className="addbar-inner">
+        {listening && (
+          <div
+            className={`listen-panel${level === null ? ' no-level' : ''}`}
+            style={{ ['--level' as string]: level ?? 0.4 }}
+            role="status"
+            aria-live="polite"
+            onPointerDown={keepFocus}
+            onMouseDown={keepFocus}
+          >
+            <Buddy mood="listening" />
+            <div className="listen-side">
+              <div className={`speech-bubble${heard ? '' : ' placeholder'}`}>
+                {heard || 'Ich höre … Was brauchst du?'}
+              </div>
+              <div className="listen-actions">
+                <button type="button" className="btn ghost small" onClick={() => session.current?.cancel()}>
+                  Abbrechen
+                </button>
+                <button type="button" className="btn primary small" onClick={() => session.current?.stop()}>
+                  Fertig
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
         {open && (
           <div
             className="suggest"
@@ -257,6 +302,7 @@ export function AddBar({ listId, products, categories, openKeys, onAdded }: Prop
                 if (!/\r?\n/.test(pasted.trim())) return
                 e.preventDefault()
                 reset()
+                void markUsed('multiline')
                 void toast
                   .guard(() => addText(listId, pasted))
                   .then((r) => {

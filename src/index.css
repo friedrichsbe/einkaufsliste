@@ -2040,3 +2040,327 @@ select.field {
   margin: var(--space-2) var(--space-5);
   background: var(--border);
 }
+
+/* ==========================================================================
+   Etappe 5 – Korb lebt: Tipps, Anfassen, Füllstand, Zuhören
+   ========================================================================== */
+
+/* Rotating tip under the Korb (src/list/TipLine.tsx). Tap → next tip. */
+.tip {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  max-width: 320px;
+  margin: 0 auto;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: left;
+  transition: background var(--dur-fast) var(--ease);
+}
+
+.tip:active {
+  background: var(--pressed);
+}
+
+.tip-label {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--accent-subtle);
+  color: var(--accent-text);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tip-text {
+  animation: tip-in 320ms var(--ease);
+}
+
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* The touchable Korb (src/ui/LiveBuddy.tsx). Vertical drags still scroll; sideways strokes are ours. */
+.buddy-live {
+  width: fit-content;
+  margin: 0 auto;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  cursor: pointer;
+}
+
+.buddy .body {
+  transform-origin: 80px 125px;
+}
+
+.buddy-live.boing-0 .buddy .body {
+  animation: boing-a 560ms var(--spring);
+}
+
+.buddy-live.boing-1 .buddy .body {
+  animation: boing-b 560ms var(--spring);
+}
+
+.buddy-live.caught .buddy .body {
+  animation: catch 520ms var(--spring);
+}
+
+.buddy.surprised .body {
+  animation: startle 600ms var(--spring);
+}
+
+.buddy.petted .body {
+  animation: wiggle 900ms ease-in-out infinite;
+}
+
+@keyframes boing-a {
+  0% {
+    transform: scale(1, 1);
+  }
+  25% {
+    transform: translateY(-12px) scale(0.94, 1.08);
+  }
+  55% {
+    transform: translateY(0) scale(1.08, 0.92);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+@keyframes boing-b {
+  0% {
+    transform: scale(1, 1);
+  }
+  25% {
+    transform: translateY(-12px) scale(0.94, 1.08);
+  }
+  55% {
+    transform: translateY(0) scale(1.08, 0.92);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+@keyframes catch {
+  0% {
+    transform: scale(1, 1);
+  }
+  35% {
+    transform: translateY(3px) scale(1.07, 0.9);
+  }
+  70% {
+    transform: translateY(-4px) scale(0.97, 1.04);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+@keyframes startle {
+  0% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-16px) scale(0.95, 1.06);
+  }
+  60% {
+    transform: translateY(0) scale(1.05, 0.95);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes wiggle {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+/* Blinking now and then. */
+.buddy .eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 5.2s infinite;
+}
+
+@keyframes blink {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+
+.buddy .bang {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: pop-in 360ms var(--spring);
+}
+
+.buddy .heart {
+  animation: heart-up 1.6s ease-out infinite;
+  opacity: 0;
+}
+
+.buddy .hearts g:nth-child(2) .heart {
+  animation-delay: 0.45s;
+}
+
+.buddy .hearts g:nth-child(3) .heart {
+  animation-delay: 0.9s;
+}
+
+@keyframes heart-up {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.6);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-18px) scale(1.1);
+  }
+}
+
+/* A grocery piece pops into the basket as it fills. */
+.buddy .piece {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: pop-in 480ms var(--spring);
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.4);
+  }
+}
+
+/* Korb at the end of the list: fills with what has been checked. */
+.basket-end {
+  padding: var(--space-4) var(--space-6) var(--space-2);
+  text-align: center;
+}
+
+.basket-end .buddy {
+  display: block;
+  width: 112px;
+  height: auto;
+  margin: 0 auto var(--space-1);
+}
+
+/* Listening: head tilted, sound arcs follow the voice level. */
+.buddy.listening .float {
+  animation: none;
+  transform: rotate(-7deg);
+  transition: transform 300ms var(--spring);
+}
+
+.buddy .arc {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: calc(0.25 + var(--level, 0.4) * 0.75);
+  transform: scale(calc(0.75 + var(--level, 0.4) * 0.45));
+  transition:
+    transform 90ms linear,
+    opacity 90ms linear;
+}
+
+.buddy .arc.a2 {
+  opacity: calc(var(--level, 0.4) * 0.9);
+}
+
+/* Without a level signal (browser speech), the arcs breathe on their own. */
+.no-level .buddy .arc {
+  animation: arcs 1.2s ease-in-out infinite;
+}
+
+.no-level .buddy .arc.a2 {
+  animation-delay: 0.2s;
+}
+
+@keyframes arcs {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.1);
+  }
+}
+
+.listen-panel {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-3);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  animation: rise var(--dur) var(--ease);
+}
+
+.listen-panel .buddy {
+  flex: none;
+  width: 96px;
+  height: auto;
+}
+
+.listen-side {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.speech-bubble {
+  position: relative;
+  padding: var(--space-3) var(--space-4);
+  border-radius: 18px 18px 18px 6px;
+  background: var(--surface-2);
+  font-size: 16px;
+  line-height: 1.4;
+  min-height: 48px;
+  overflow-wrap: anywhere;
+}
+
+.speech-bubble.placeholder {
+  color: var(--muted);
+}
+
+.listen-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.buddy .mouth-talk {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scaleY(calc(0.7 + var(--level, 0) * 1.3));
+  transition: transform 90ms linear;
+}

@@ -1,7 +1,8 @@
-import { Capacitor, registerPlugin } from '@capacitor/core'
+import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core'
 import { Directory, Filesystem } from '@capacitor/filesystem'
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics'
 import type { FeedbackKind } from '../app/feedback'
+import type { SpeechHandlers, SpeechSession } from '../app/platform'
 import { Keyboard } from '@capacitor/keyboard'
 import { Share } from '@capacitor/share'
 
@@ -55,7 +56,10 @@ export function haptic(kind: FeedbackKind) {
         return Haptics.impact({ style: ImpactStyle.Light })
       case 'uncheck':
       case 'threshold':
+      case 'purr':
         return Haptics.selectionChanged()
+      case 'poke':
+        return Haptics.impact({ style: ImpactStyle.Light })
       case 'delete':
         return Haptics.impact({ style: ImpactStyle.Medium })
       case 'finish':
@@ -76,7 +80,11 @@ export function showKeyboard() {
 
 interface SpeechPlugin {
   speechAvailable(): Promise<{ available: boolean }>
-  recognizeSpeech(options: { prompt: string }): Promise<{ text: string }>
+  listen(): Promise<{ text: string }>
+  stopListening(): Promise<void>
+  cancelListening(): Promise<void>
+  addListener(event: 'speechPartial', cb: (d: { text: string }) => void): Promise<PluginListenerHandle>
+  addListener(event: 'speechLevel', cb: (d: { level: number }) => void): Promise<PluginListenerHandle>
 }
 const KorbSpeech = registerPlugin<SpeechPlugin>('KorbBridge')
 
@@ -88,6 +96,18 @@ export async function speechAvailable(): Promise<boolean> {
   }
 }
 
-export async function recognizeSpeech(prompt: string): Promise<string> {
-  return (await KorbSpeech.recognizeSpeech({ prompt })).text ?? ''
+/** In-app recogniser (KorbBridgePlugin.listen): live partial text and voice level as events. */
+export async function startSpeechNative(h: SpeechHandlers): Promise<SpeechSession> {
+  const subs = await Promise.all([
+    KorbSpeech.addListener('speechPartial', (d) => h.onPartial?.(d.text ?? '')),
+    KorbSpeech.addListener('speechLevel', (d) => h.onLevel?.(d.level ?? 0)),
+  ])
+  const done = KorbSpeech.listen()
+    .then((r) => r.text ?? '')
+    .finally(() => subs.forEach((s) => void s.remove()))
+  return {
+    done,
+    stop: () => void KorbSpeech.stopListening().catch(() => {}),
+    cancel: () => void KorbSpeech.cancelListening().catch(() => {}),
+  }
 }

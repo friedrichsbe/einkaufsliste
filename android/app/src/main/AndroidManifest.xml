@@ -83,8 +83,11 @@
         </provider>
     </application>
 
-    <!-- Android 11+ package visibility: find the system speech dialog (voice input, KorbBridgePlugin). -->
+    <!-- Android 11+ package visibility: the speech recogniser service and the system speech dialog (KorbBridgePlugin). -->
     <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
         <intent>
             <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
         </intent>
@@ -93,4 +96,6 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Voice input inside the app (Etappe 5). Optional: without it the system speech dialog is used. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 </manifest>

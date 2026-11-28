@@ -53,6 +53,10 @@ export interface AppSettings {
   reducedMotion: boolean
   haptics: boolean
   sounds: boolean
+  /** Rotating tips under the Korb (Etappe 5). */
+  tips: boolean
+  /** Features the user has tried once: their tips drop out of the rotation (src/list/tips.ts). */
+  usedFeatures: string[]
 }
 
 /** An article as stored in templates and the shopping history (no list, no check state). */

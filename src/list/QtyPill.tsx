@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { feedback } from '../app/feedback'
 import { updateItem } from '../data/items'
+import { markUsed } from '../data/settings'
 import { formatQty, stepQty } from '../domain/parse'
 import type { Item } from '../domain/types'
 import { IconMinus, IconPlus } from '../ui/icons'
@@ -44,6 +45,7 @@ export function QtyPill({ item }: { item: Item }) {
         onClick={() => {
           setOpen(true)
           feedback('threshold')
+          void markUsed('qty')
           arm()
           requestAnimationFrame(() => box.current?.querySelector('button')?.focus({ preventScroll: true }))
         }}

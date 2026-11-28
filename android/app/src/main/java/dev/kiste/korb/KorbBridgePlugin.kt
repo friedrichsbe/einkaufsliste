@@ -1,8 +1,13 @@
 package dev.kiste.korb
 
+import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.os.Bundle
+import android.os.SystemClock
+import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
 import androidx.activity.result.ActivityResult
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
@@ -11,9 +16,12 @@ import com.getcapacitor.JSArray
 import com.getcapacitor.JSObject
 import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
+import com.getcapacitor.PermissionState
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.ActivityCallback
 import com.getcapacitor.annotation.CapacitorPlugin
+import com.getcapacitor.annotation.Permission
+import com.getcapacitor.annotation.PermissionCallback
 
 /**
  * Bridge between the web app (src/native/korbBridge.ts) and the native extras:
@@ -22,9 +30,25 @@ import com.getcapacitor.annotation.CapacitorPlugin
  *   setListShortcuts({ lists }) → dynamic launcher shortcuts, one per list
  *   event "appAction"           → a new intent arrived while the app was running
  *   speechAvailable() / recognizeSpeech({ prompt }) → the system speech dialog (no microphone permission needed)
+ *   listen() → in-app recogniser: { text } at the end, events "speechPartial" { text } and "speechLevel" { level 0…1 };
+ *              without microphone permission it falls back to the system dialog
+ *   stopListening() / cancelListening() → finish with what was heard / throw it away
  */
-@CapacitorPlugin(name = "KorbBridge")
+@CapacitorPlugin(
+    name = "KorbBridge",
+    permissions = [Permission(strings = [Manifest.permission.RECORD_AUDIO], alias = KorbBridgePlugin.MIC)],
+)
 class KorbBridgePlugin : Plugin() {
+
+    companion object {
+        const val MIC = "microphone"
+    }
+
+    // In-app speech recognition; only touched on the main thread.
+    private var recognizer: SpeechRecognizer? = null
+    private var listenCall: PluginCall? = null
+    private var heard = ""
+    private var levelAt = 0L
 
     override fun load() {
         // Cold start through a widget, shortcut or the share sheet.
@@ -89,18 +113,130 @@ class KorbBridgePlugin : Plugin() {
 
     @PluginMethod
     fun speechAvailable(call: PluginCall) {
-        val available = speechIntent(null).resolveActivity(context.packageManager) != null
+        val available = SpeechRecognizer.isRecognitionAvailable(context) ||
+            speechIntent(null).resolveActivity(context.packageManager) != null
         call.resolve(JSObject().put("available", available))
     }
 
     @PluginMethod
-    fun recognizeSpeech(call: PluginCall) {
-        val intent = speechIntent(call.getString("prompt"))
+    fun recognizeSpeech(call: PluginCall) = launchDialog(call, call.getString("prompt"))
+
+    @PluginMethod
+    fun listen(call: PluginCall) {
+        when {
+            !SpeechRecognizer.isRecognitionAvailable(context) -> launchDialog(call)
+            getPermissionState(MIC) == PermissionState.GRANTED -> startRecognizer(call)
+            else -> requestPermissionForAlias(MIC, call, "onMicPermission")
+        }
+    }
+
+    @PermissionCallback
+    private fun onMicPermission(call: PluginCall) {
+        // No microphone for the app: the Google dialog still works without it.
+        if (getPermissionState(MIC) == PermissionState.GRANTED) startRecognizer(call) else launchDialog(call)
+    }
+
+    @PluginMethod
+    fun stopListening(call: PluginCall) {
+        bridge.executeOnMainThread { recognizer?.stopListening() }
+        call.resolve()
+    }
+
+    @PluginMethod
+    fun cancelListening(call: PluginCall) {
+        bridge.executeOnMainThread {
+            recognizer?.cancel()
+            finishListening("")
+        }
+        call.resolve()
+    }
+
+    override fun handleOnPause() {
+        super.handleOnPause()
+        // App goes to the background mid-sentence: keep what was heard, release the microphone.
+        bridge.executeOnMainThread { if (recognizer != null) finishListening(heard) }
+    }
+
+    private fun launchDialog(call: PluginCall, prompt: String? = "Was brauchst du?") {
+        val intent = speechIntent(prompt)
         if (intent.resolveActivity(context.packageManager) == null) {
             call.reject("Keine Spracheingabe auf diesem Gerät.")
             return
         }
         startActivityForResult(call, intent, "onSpeechResult")
+    }
+
+    private fun startRecognizer(call: PluginCall) {
+        bridge.executeOnMainThread {
+            finishListening("") // a previous session that never ended
+            val rec = SpeechRecognizer.createSpeechRecognizer(context)
+            recognizer = rec
+            listenCall = call
+            heard = ""
+            rec.setRecognitionListener(object : RecognitionListener {
+                override fun onReadyForSpeech(params: Bundle?) {}
+                override fun onBeginningOfSpeech() {}
+                override fun onBufferReceived(buffer: ByteArray?) {}
+                override fun onEndOfSpeech() {}
+                override fun onEvent(eventType: Int, params: Bundle?) {}
+
+                override fun onRmsChanged(rmsdB: Float) {
+                    val now = SystemClock.uptimeMillis()
+                    if (now - levelAt < 70) return
+                    levelAt = now
+                    // Roughly -2 dB (silence) to 10 dB (speaking up).
+                    val level = ((rmsdB + 2f) / 12f).coerceIn(0f, 1f)
+                    notifyListeners("speechLevel", JSObject().put("level", level.toDouble()))
+                }
+
+                override fun onPartialResults(partialResults: Bundle?) {
+                    val text = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
+                    if (text.isNullOrBlank()) return
+                    heard = text
+                    notifyListeners("speechPartial", JSObject().put("text", text))
+                }
+
+                override fun onResults(results: Bundle?) {
+                    val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
+                    finishListening(if (text.isNullOrBlank()) heard else text)
+                }
+
+                override fun onError(error: Int) {
+                    when (error) {
+                        SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> failListening("Kein Zugriff aufs Mikrofon.")
+                        SpeechRecognizer.ERROR_NETWORK,
+                        SpeechRecognizer.ERROR_NETWORK_TIMEOUT,
+                        SpeechRecognizer.ERROR_SERVER ->
+                            if (heard.isNotBlank()) finishListening(heard)
+                            else failListening("Spracheingabe gerade nicht erreichbar. Internet an?")
+                        // No match, timeout, busy, client (after cancel): end quietly with what was heard.
+                        else -> finishListening(heard)
+                    }
+                }
+            })
+            val intent = speechIntent(null)
+                .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+                .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.packageName)
+            rec.startListening(intent)
+        }
+    }
+
+    /** Main thread. Resolves the pending listen() once and releases the recogniser. */
+    private fun finishListening(text: String) {
+        val call = releaseRecognizer()
+        call?.resolve(JSObject().put("text", text))
+    }
+
+    private fun failListening(message: String) {
+        releaseRecognizer()?.reject(message)
+    }
+
+    private fun releaseRecognizer(): PluginCall? {
+        val call = listenCall
+        listenCall = null
+        recognizer?.destroy()
+        recognizer = null
+        return call
     }
 
     @ActivityCallback

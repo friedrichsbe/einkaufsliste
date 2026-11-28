@@ -74,3 +74,9 @@ Im Browser simulieren (nur Dev-Server): `/?demo&action=add` und `/?demo=empty&sh
 ## Spracheingabe (v0.5)
 
 `KorbBridgePlugin.recognizeSpeech` startet `RecognizerIntent.ACTION_RECOGNIZE_SPEECH` (de-DE, freie Sprache) und liefert den erkannten Text zurück; `speechAvailable` prüft, ob es dafür eine App gibt (`<queries>` im Manifest, Android 11+). Der System-Dialog nimmt selbst auf, Korb braucht deshalb keine `RECORD_AUDIO`-Berechtigung.
+
+## Spracheingabe in der App (v0.6)
+
+`KorbBridgePlugin.listen` nutzt `android.speech.SpeechRecognizer` direkt in der App (de-DE, `EXTRA_PARTIAL_RESULTS`). Während des Sprechens gehen die Events `speechPartial` (`{ text }`) und `speechLevel` (`{ level }`, 0…1 aus `onRmsChanged`, höchstens alle 70 ms) an die Web-App; am Ende löst `listen()` mit `{ text }` auf. `stopListening` beendet mit dem bisher Gehörten, `cancelListening` verwirft. Geht die App in den Hintergrund, wird das Mikrofon freigegeben.
+
+Dafür fragt Korb beim ersten Mikrofon-Tipp nach `RECORD_AUDIO` (Capacitor-Alias `microphone`). Wird sie abgelehnt oder gibt es keinen Erkennungsdienst, startet `listen()` stattdessen den bisherigen System-Dialog (`recognizeSpeech`) – ohne Berechtigung. Im Manifest steht dafür zusätzlich `<queries>` für `android.speech.RecognitionService`.

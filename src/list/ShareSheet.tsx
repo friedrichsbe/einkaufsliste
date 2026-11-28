@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { shareText } from '../app/platform'
+import { markUsed } from '../data/settings'
 import { listToText } from '../domain/share'
 import type { Category, Item, ShoppingList } from '../domain/types'
 import { IconShare } from '../ui/icons'
@@ -22,6 +23,7 @@ export function ShareSheet({ open, list, items, categories, onClose }: Props) {
   const text = listToText(list.name, items, categories, { includeDone: includeDone && hasDone })
 
   const share = async () => {
+    void markUsed('share')
     const outcome = await toast.guard(() => shareText(list.name, text))
     if (outcome === 'copied') toast.show('Liste in die Zwischenablage kopiert')
     if (outcome && outcome !== 'cancelled') onClose()

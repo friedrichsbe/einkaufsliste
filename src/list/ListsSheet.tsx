@@ -4,7 +4,7 @@ import { db } from '../data/db'
 import { useLists, useOpenCounts } from '../data/hooks'
 import { saveTemplate } from '../data/snapshots'
 import { createList, deleteList, renameList, restoreList } from '../data/lists'
-import { updateSettings } from '../data/settings'
+import { markUsed, updateSettings } from '../data/settings'
 import { IconCheckThin, IconHistory, IconPencil, IconPlus, IconTemplate, IconTrash } from '../ui/icons'
 import { Sheet } from '../ui/Sheet'
 import { useToast } from '../ui/toastContext'
@@ -40,6 +40,7 @@ export function ListsSheet({ open, activeId, onClose }: Props) {
       toast.show('Die Liste ist leer – nichts zu speichern.')
       return
     }
+    void markUsed('template')
     await toast.guard(() => saveTemplate(draft, items))
     toast.show(`Vorlage „${draft.trim() || 'Vorlage'}“ gespeichert · ${items.length} Artikel`)
     close()

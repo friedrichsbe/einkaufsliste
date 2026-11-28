@@ -10,6 +10,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   reducedMotion: false,
   haptics: true,
   sounds: false,
+  tips: true,
+  usedFeatures: [],
 }
 
 export async function getSettings(): Promise<AppSettings> {
@@ -21,6 +23,24 @@ export async function updateSettings(patch: Partial<Omit<AppSettings, 'key'>>) {
     const current = await getSettings()
     await db.settings.put({ ...current, ...patch })
   })
+}
+
+/** Known used features: most calls are repeats and need no database round trip. */
+const usedSeen = new Set<string>()
+
+/** Remembers that a feature was tried, so its tip stops showing (src/list/tips.ts). Cheap to call often. */
+export async function markUsed(feature: string) {
+  if (usedSeen.has(feature)) return
+  usedSeen.add(feature)
+  try {
+    await db.transaction('rw', db.settings, async () => {
+      const current = await getSettings()
+      if (current.usedFeatures.includes(feature)) return
+      await db.settings.put({ ...current, usedFeatures: [...current.usedFeatures, feature] })
+    })
+  } catch {
+    usedSeen.delete(feature)
+  }
 }
 
 /** First start (or after a reset): categories, one list, settings. Idempotent. */

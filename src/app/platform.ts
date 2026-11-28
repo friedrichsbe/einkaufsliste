@@ -56,6 +56,7 @@ interface WebSpeech {
   onerror: ((e: { error: string }) => void) | null
   onend: (() => void) | null
   start(): void
+  stop(): void
   abort(): void
 }
 
@@ -67,7 +68,7 @@ function webSpeechCtor(): (new () => WebSpeech) | undefined {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition
 }
 
-/** Android: the system speech dialog (Google). Browser: Web Speech API where available (Chrome, Edge). */
+/** Android: speech recognition installed (Google). Browser: Web Speech API where available (Chrome, Edge). */
 export async function speechAvailable(): Promise<boolean> {
   const n = native()
   if (n) {
@@ -77,31 +78,61 @@ export async function speechAvailable(): Promise<boolean> {
   return !!webSpeechCtor()
 }
 
-/** Listens once in German; resolves with the transcript ('' when cancelled or nothing was understood). */
-export async function recognizeSpeech(): Promise<string> {
+export interface SpeechHandlers {
+  /** Live transcript while speaking. */
+  onPartial?: (text: string) => void
+  /** Voice level 0…1 (Android only). */
+  onLevel?: (level: number) => void
+}
+
+/** A running voice input: `done` resolves with the transcript ('' when cancelled or nothing was understood). */
+export interface SpeechSession {
+  done: Promise<string>
+  /** Stop listening and use what was heard so far. */
+  stop(): void
+  /** Throw it away. */
+  cancel(): void
+}
+
+/**
+ * Listens once in German (ROADMAP Etappe 5): Android runs the recogniser inside the app (live text and level; without
+ * microphone permission it falls back to the system dialog), the browser uses the Web Speech API.
+ */
+export async function startSpeech(h: SpeechHandlers = {}): Promise<SpeechSession> {
   const n = native()
   if (n) {
     const b = await n
-    if (b.isNative()) return b.recognizeSpeech('Was brauchst du?')
+    if (b.isNative()) return b.startSpeechNative(h)
   }
   const Ctor = webSpeechCtor()
-  if (!Ctor) return ''
-  return new Promise((resolve, reject) => {
-    const rec = new Ctor()
-    rec.lang = 'de-DE'
-    rec.interimResults = false
-    rec.maxAlternatives = 1
-    let text = ''
+  if (!Ctor) return { done: Promise.resolve(''), stop() {}, cancel() {} }
+  const rec = new Ctor()
+  rec.lang = 'de-DE'
+  rec.interimResults = true
+  rec.maxAlternatives = 1
+  let text = ''
+  let cancelled = false
+  const done = new Promise<string>((resolve, reject) => {
     rec.onresult = (e) => {
       text = Array.from(e.results)
         .map((r) => r[0]?.transcript ?? '')
         .join(' ')
+        .trim()
+      h.onPartial?.(text)
     }
     rec.onerror = (e) => {
-      if (e.error === 'no-speech' || e.error === 'aborted') resolve('')
+      if (e.error === 'no-speech' || e.error === 'aborted') resolve(cancelled ? '' : text)
       else reject(new Error(e.error === 'not-allowed' ? 'Kein Zugriff aufs Mikrofon.' : `Spracheingabe: ${e.error}`))
     }
-    rec.onend = () => resolve(text)
-    rec.start()
+    rec.onend = () => resolve(cancelled ? '' : text)
   })
+  rec.start()
+  return {
+    done,
+    stop: () => rec.stop(),
+    cancel: () => {
+      cancelled = true
+      rec.abort()
+    },
+  }
 }

@@ -5,10 +5,11 @@ import { UpdateBanner } from '../app/UpdateBanner'
 import { useCategories, useItems, useLists, useProducts, useSettings } from '../data/hooks'
 import { deleteItem, restoreItems, setChecked, updateItem, type AddResult } from '../data/items'
 import { finishShopping, undoFinish } from '../data/snapshots'
-import { updateSettings } from '../data/settings'
+import { markUsed, updateSettings } from '../data/settings'
 import { groupOpen } from '../domain/share'
 import type { Item } from '../domain/types'
-import { Buddy, type BuddyMood } from '../ui/Buddy'
+import type { BuddyMood } from '../ui/Buddy'
+import { LiveBuddy } from '../ui/LiveBuddy'
 import { IconChevronDown, IconSettings, IconShare } from '../ui/icons'
 import { useToast } from '../ui/toastContext'
 import { AddBar } from './AddBar'
@@ -18,6 +19,7 @@ import { ItemRow } from './ItemRow'
 import { ItemSheet } from './ItemSheet'
 import { ListsSheet } from './ListsSheet'
 import { ShareSheet } from './ShareSheet'
+import { TipLine } from './TipLine'
 import { useItemDrag } from './useItemDrag'
 
 /** How long a row needs to slide out and fold away before the data really goes. */
@@ -156,6 +158,7 @@ export function ListPage() {
     (item: Item, categoryId: string) => {
       const target = allCategories.find((c) => c.id === categoryId)
       feedback('add')
+      void markUsed('drag')
       void toast
         .guard(() => updateItem(item.id, { categoryId }))
         .then(() => {
@@ -179,6 +182,7 @@ export function ListPage() {
       return
     }
     feedback('threshold')
+    void markUsed('list-swipe')
     setSlide((s) => ({ dir, n: (s?.n ?? 0) + 1 }))
     void updateSettings({ lastListId: next.id })
   }
@@ -190,6 +194,7 @@ export function ListPage() {
 
   const finish = () => {
     feedback('finish')
+    void markUsed('finish')
     animateOut(
       done.map((i) => i.id),
       async () => {
@@ -224,7 +229,7 @@ export function ListPage() {
       className="page"
       onPointerDown={(e) => {
         const t = e.target as Element
-        swipe.current = t.closest('.item, .addbar-wrap, .drag-tray, input, dialog')
+        swipe.current = t.closest('.item, .addbar-wrap, .drag-tray, .buddy-live, input, dialog')
           ? null
           : { x: e.clientX, y: e.clientY }
       }}
@@ -284,9 +289,9 @@ export function ListPage() {
       >
         {total === 0 && (
           <div className="hero">
-            <Buddy mood={emptyMood} />
+            <LiveBuddy mood={emptyMood} />
             <h2>{emptyLine[0]}</h2>
-            <p>{emptyLine[1]}</p>
+            {settings.tips ? <TipLine used={settings.usedFeatures} /> : <p>{emptyLine[1]}</p>}
           </div>
         )}
 
@@ -310,7 +315,7 @@ export function ListPage() {
 
         {total > 0 && groups.length === 0 && (
           <div className="hero all-done">
-            <Buddy mood="happy" cheer={celebration > 0} />
+            <LiveBuddy mood="happy" cheer={celebration > 0} />
             <h2>{doneLine[0]}</h2>
             <p>{doneLine[1]}</p>
             <button type="button" className="btn primary" onClick={finish}>
@@ -339,6 +344,13 @@ export function ListPage() {
             </div>
             {!collapsed && done.map((i) => row(i, catById.get(i.categoryId)?.color))}
           </section>
+        )}
+
+        {groups.length > 0 && (
+          <div className="basket-end">
+            <LiveBuddy mood="waiting" fill={done.length / total} catchKey={done.length} />
+            {settings.tips && <TipLine used={settings.usedFeatures} />}
+          </div>
         )}
       </main>
 

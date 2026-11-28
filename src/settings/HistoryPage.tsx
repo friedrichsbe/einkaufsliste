@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { feedback } from '../app/feedback'
 import { useCategories, useSettings, useTrips } from '../data/hooks'
 import { deleteTrip, removeAdded, repeatTrip, restoreTrip } from '../data/snapshots'
+import { markUsed } from '../data/settings'
 import { formatQty } from '../domain/parse'
 import type { Trip } from '../domain/types'
 import { IconBack, IconChevronDown, IconTrash, IconUndo } from '../ui/icons'
@@ -49,6 +50,7 @@ export function HistoryPage() {
   const repeat = async (t: Trip) => {
     const listId = settings?.lastListId
     if (!listId) return
+    void markUsed('history')
     const r = await toast.guard(() => repeatTrip(listId, t.id))
     if (!r) return
     feedback('add')

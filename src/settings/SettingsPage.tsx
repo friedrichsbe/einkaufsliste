@@ -143,6 +143,12 @@ export function SettingsPage() {
               }
             }}
           />
+          <Toggle
+            label="Tipps anzeigen"
+            sub="Wechselnde Hinweise unter dem Korb"
+            on={settings.tips}
+            onChange={(v) => void updateSettings({ tips: v })}
+          />
         </div>
 
         <h2 className="card-title">Kategorien · Reihenfolge im Laden</h2>

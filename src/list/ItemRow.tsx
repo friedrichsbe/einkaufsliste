@@ -1,5 +1,6 @@
 import { memo, useEffect, useRef, useState } from 'react'
 import { feedback, motionReduced } from '../app/feedback'
+import { markUsed } from '../data/settings'
 import type { Item } from '../domain/types'
 import { IconCheckThin, IconPencil, IconTrash, IconUndo } from '../ui/icons'
 import { QtyPill } from './QtyPill'
@@ -137,9 +138,11 @@ export const ItemRow = memo(function ItemRow(props: Props) {
       suppressClick.current = true
       const width = ref.current?.offsetWidth ?? 360
       if (!cancelled && s.armed === 1) {
+        void markUsed('swipe-check')
         settle(0)
         toggle()
       } else if (!cancelled && s.armed === -1) {
+        void markUsed('swipe-delete')
         // Fly out to the left, then let the list fold the row away.
         setSettling(true)
         setDx(-width)

@@ -47,6 +47,33 @@ Nativer Code (Kotlin) in `android/`, Brücke über ein eigenes Capacitor-Plugin 
 | 21 | Spracheingabe: „Milch, zwei Eier und Butter“ → drei Artikel. Android-Spracherkennung über ein Plugin, kostenlos, kein eigener Server. |
 | 22 | Einkaufsverlauf: abgeschlossene Einkäufe mit Datum, alten Einkauf wiederholen. |
 
+## Etappe 5 – Korb lebt (v0.6.0) ✓
+
+Bis auf das Zuhören reiner Web-Code. Alles respektiert „Weniger Animationen“; der Korb ist Deko und nie im Weg.
+
+| Inhalt |
+| --- |
+| Wechselnde Tipps unter dem Korb statt eines festen Satzes. Tipps zu Funktionen, die noch nie benutzt wurden, kommen zuerst; benutzte fallen raus. Tippen auf den Tipp zeigt den nächsten. Einstellung „Tipps anzeigen“. |
+| Tippen weckt den schlafenden Korb (erschrickt, schaut dann wach); ein wacher Korb hüpft kurz. Streicheln (hin- und herwischen) → Augen zu, Herzchen, Schnurr-Haptik. Wischen über dem Korb wechselt nicht die Liste. Der wache Korb blinzelt ab und zu. |
+| Korb am Listenende (im Scrollinhalt, nicht fest am Rand). Er füllt sich mit dem, was abgehakt wird – nicht mit dem, was auf der Liste steht – und fängt jeden abgehakten Artikel mit einem kleinen Hüpfer. Bei 100 % die bekannte Feier. |
+| Zuhören: Die Spracheingabe läuft in der App (Android `SpeechRecognizer`, Mikrofon-Berechtigung) statt im Google-Dialog. Der Korb lauscht, Schallbögen folgen der Lautstärke, der erkannte Text erscheint live in einer Sprechblase. Ohne Berechtigung bleibt der Systemdialog. |
+
+## Etappe 6 – Barcode (v0.7.0)
+
+| Inhalt |
+| --- |
+| Scannen: Android über den Google Code Scanner (ML Kit, offline, ohne Kamera-Berechtigung); Web über `BarcodeDetector`, wo vorhanden. |
+| Name zum Barcode über Open Food Facts (frei, kein Konto, nur beim Scannen online). Vorschlag mit gekürztem Namen, editierbar, dann hinzufügen. |
+| Korb merkt sich Barcode → gewählter Name lokal: ab dem zweiten Scan sofort und offline. Unbekannte Codes einmal selbst benennen. |
+
+## Etappe 7 – Einkaufssumme (v0.8.0)
+
+Bewusst schlank: kein Bon-Foto, keine Texterkennung.
+
+| Inhalt |
+| --- |
+| Im Verlauf pro Einkauf die Gesamtsumme von Hand eintragen und ändern. Optional: Monatssumme im Verlauf. |
+
 ## Zurückgestellt
 
-Bildschirm anlassen (5), Kategorie-Icons (8), Artikel-Emoji (9), Reihenfolge pro Laden (23), gemeinsame Listen mit Sync (24).
+Bildschirm anlassen (5), Kategorie-Icons (8), Artikel-Emoji (9), Reihenfolge pro Laden (23), gemeinsame Listen mit Sync (24), Bon-Foto und Bon-Texterkennung.

@@ -3,7 +3,18 @@
  * The app shell pushes the user's settings in via setFeedbackPrefs(); everything else just calls feedback(kind).
  */
 
-export type FeedbackKind = 'check' | 'uncheck' | 'add' | 'delete' | 'finish' | 'celebrate' | 'threshold'
+export type FeedbackKind =
+  | 'check'
+  | 'uncheck'
+  | 'add'
+  | 'delete'
+  | 'finish'
+  | 'celebrate'
+  | 'threshold'
+  /** Tapping the Korb. */
+  | 'poke'
+  /** Stroking the Korb: repeated while the finger moves. */
+  | 'purr'
 
 interface Prefs {
   haptics: boolean
@@ -33,6 +44,8 @@ const WEB_PATTERN: Record<FeedbackKind, number | number[]> = {
   finish: [10, 50, 10],
   celebrate: [16, 60, 16, 60, 30],
   threshold: 6,
+  poke: 14,
+  purr: [5, 25, 5],
 }
 
 function haptic(kind: FeedbackKind) {
@@ -110,6 +123,12 @@ function sound(kind: FeedbackKind) {
       break
     case 'threshold':
       tone(ac, t, 1500, 1500, 0.03, 0.04)
+      break
+    case 'poke':
+      tone(ac, t, 260, 520, 0.12, 0.1, 'triangle')
+      break
+    case 'purr':
+      tone(ac, t, 110, 95, 0.12, 0.05, 'triangle')
       break
   }
 }
