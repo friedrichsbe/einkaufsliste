@@ -1,0 +1,49 @@
+import { Capacitor } from '@capacitor/core'
+import { Directory, Filesystem } from '@capacitor/filesystem'
+import { Haptics, ImpactStyle } from '@capacitor/haptics'
+import { Share } from '@capacitor/share'
+
+/** Runtime gate: a native build opened in a plain browser stays on the web code paths. */
+export const isNative = () => Capacitor.isNativePlatform()
+
+const cancelled = (e: unknown) => /cancel/i.test(String((e as Error)?.message ?? e))
+
+export async function shareTextNative(title: string, text: string): Promise<boolean> {
+  try {
+    await Share.share({ title, text, dialogTitle: title })
+    return true
+  } catch (e) {
+    if (cancelled(e)) return false
+    throw e
+  }
+}
+
+function toBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result).split(',', 2)[1] ?? '')
+    reader.onerror = () => reject(reader.error ?? new Error('Datei konnte nicht gelesen werden'))
+    reader.readAsDataURL(blob)
+  })
+}
+
+/** An <a download> does nothing reliable in the WebView: write to the cache and hand it to the share sheet. */
+export async function shareFileNative(filename: string, blob: Blob): Promise<boolean> {
+  const { uri } = await Filesystem.writeFile({
+    path: `exports/${filename}`,
+    data: await toBase64(blob),
+    directory: Directory.Cache,
+    recursive: true,
+  })
+  try {
+    await Share.share({ title: filename, files: [uri], dialogTitle: filename })
+    return true
+  } catch (e) {
+    if (cancelled(e)) return false
+    throw e
+  }
+}
+
+export function hapticTick() {
+  void Haptics.impact({ style: ImpactStyle.Light }).catch(() => {})
+}

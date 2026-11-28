@@ -1,0 +1,162 @@
+# Korb – Design Spec v0.1
+
+## 1. Leitidee
+
+**Ein Zettel, der mitdenkt.** Ruhig wie Papier, mit einer frischen grünen Akzentfarbe. Die Liste steht im Mittelpunkt, alles andere tritt zurück. Die App wird im Laden mit einer Hand benutzt, oft im Gehen. Deshalb gilt: große Ziele, klare Gruppen, wichtige Bedienelemente im Daumenbereich.
+
+Prinzipien:
+1. **Eine Hand.** Eingabe und Hauptaktionen unten, Lesen oben.
+2. **Scannen statt lesen.** Kategorien mit Farbpunkt, Menge als Pill rechts, Abgehaktes verschwindet aus dem Weg.
+3. **Keine Rückfragen.** Alles lässt sich rückgängig machen.
+4. **Schnell vor schön.** Animationen ≤ 250 ms, nichts wartet auf eine Animation.
+
+## 2. Farben
+
+Nur semantische Tokens, Komponenten nutzen nie Rohfarben.
+
+| Token | Hell | Dunkel | Verwendung |
+| --- | --- | --- | --- |
+| `--bg` | `#F6F5F1` | `#0F1110` | Seitenhintergrund (warmes Papier / fast schwarz) |
+| `--surface` | `#FFFFFF` | `#171A18` | Karten, Sheets, Eingabeleiste |
+| `--surface-2` | `#EFEEE9` | `#1F2320` | Felder, Chips, gedrückt |
+| `--border` | `rgba(28,30,28,.09)` | `rgba(255,255,255,.08)` | Haarlinien |
+| `--text` | `#1B1D1B` | `#E8ECE9` | Primärtext |
+| `--muted` | `#676D68` | `#8D958F` | Sekundärtext, Kategorien |
+| `--faint` | `#A3A8A4` | `#59605B` | Abgehakt, Platzhalter |
+| `--accent` | `#237A4B` | `#4CC38A` | Buttons, Checkbox, Fortschritt |
+| `--on-accent` | `#FFFFFF` | `#04271A` | Text auf Akzent |
+| `--accent-subtle` | Akzent 10 % | Akzent 14 % | Hervorhebung, aktive Chips |
+| `--danger` | `#B4261C` | `#F08A80` | Löschen |
+
+Kontrast: Text auf `--bg` ≥ 12:1, `--muted` ≥ 4.6:1, `--on-accent` auf `--accent` ≥ 5:1 in beiden Themes.
+
+**Kategoriefarben** (Punkt 8 px vor der Überschrift und in Vorschlägen, nie als Fläche):
+
+| Kategorie | Farbe | | Kategorie | Farbe |
+| --- | --- | --- | --- | --- |
+| Obst & Gemüse | `#3FA34D` | | Gewürze & Backen | `#D9822B` |
+| Brot & Backwaren | `#C08A3E` | | Süßes & Snacks | `#D6578A` |
+| Kühlregal | `#3D8BD9` | | Getränke | `#5B6CD6` |
+| Fleisch & Fisch | `#D0503F` | | Drogerie | `#9B5CC9` |
+| Tiefkühl | `#36AEC2` | | Haushalt | `#6F7F8C` |
+| Grundnahrung | `#9A7B52` | | Sonstiges | `#9AA0A0` |
+| Frühstück | `#D4AF2A` | | | |
+
+## 3. Typografie
+
+Inter Variable (lokal gebündelt). Tabellarische Ziffern für Mengen und Zähler.
+
+| Stil | Größe / Gewicht | Verwendung |
+| --- | --- | --- |
+| Title | 22 / 650 | Listenname oben |
+| Item | 17 / 450 | Artikelname (groß, im Gehen lesbar) |
+| Body | 15 / 400 | Sheets, Einstellungen |
+| Section | 12 / 600, Großbuchstaben, +0.06em | Kategorieüberschriften |
+| Meta | 13 / 500 | Mengen-Pill, Notiz, Zähler |
+
+## 4. Raster und Maße
+
+- Abstände: 4 · 8 · 12 · 16 · 20 · 24 · 32
+- Radien: 8 (Pill, Chip), 14 (Felder, Karten), 22 (Sheets oben)
+- Touch-Ziel ≥ 44 px, Artikelzeile ≥ 52 px
+- Seitenrand 16 px, maximale Inhaltsbreite 640 px (Tablet und Desktop zentriert)
+- Safe-Area-Insets oben und unten (Android edge-to-edge)
+
+## 5. Screens
+
+### 5.1 Liste (Startbildschirm)
+
+```
+┌──────────────────────────────────┐
+│ Wocheneinkauf ▾        ⇪   ⚙     │  Kopf: Titel öffnet Listen-Sheet; Teilen; Einstellungen
+│ ▓▓▓▓▓▓▓▓░░░░░░░░  5 von 12        │  Fortschritt (nur wenn ≥1 Artikel)
+│                                  │
+│ ● OBST & GEMÜSE              3   │  Kategorie mit Farbpunkt und Anzahl
+│ ○  Bananen                   ✎   │
+│ ○  Äpfel              [ 6 ]  ✎   │  Menge als Pill
+│ ○  Zitronen                  ✎   │
+│      Bio                         │  Notiz klein darunter
+│ ● KÜHLREGAL                  2   │
+│ ○  Milch              [ 2 ]  ✎   │
+│ ...                              │
+│ ─ IM KORB · 5        Abschließen │  einklappbar
+│ ●  ̶B̶u̶t̶t̶e̶r̶                       │
+├──────────────────────────────────┤
+│ ┌──────────────────────────┐ (+) │  Eingabeleiste, fest unten
+│ │ Artikel hinzufügen …     │     │
+│ └──────────────────────────┘     │
+└──────────────────────────────────┘
+```
+
+- **Zeile antippen = abhaken.** Der Kreis füllt sich (150 ms), der Text wird durchgestrichen, nach 350 ms rutscht die Zeile in „Im Korb". Erneutes Tippen in dieser Zeit macht es rückgängig.
+- **Stift / langes Drücken = bearbeiten** (Sheet 5.3).
+- „Im Korb" zeigt abgehakte Artikel, die zuletzt abgehakten oben. Antippen holt sie zurück.
+- Sind alle Artikel abgehakt, erscheint über „Im Korb" ein Feld: „Alles im Korb" mit dem Button **Einkauf abschließen**.
+- **Leer:** zentriert „Die Liste ist leer", darunter „Tippe unten, was du brauchst. Du kannst auch mehrere Zeilen auf einmal einfügen."
+
+### 5.2 Eingabe und Vorschläge
+
+Bei Fokus schiebt sich über der Eingabeleiste ein Vorschlagsfeld hoch (max. 45 % der Höhe, scrollbar):
+
+- **Feld leer:** Überschrift „Oft gekauft", darunter Chips (Farbpunkt + Name), die meistgekauften Artikel, die gerade nicht offen sind. Chip antippen fügt hinzu, das Feld bleibt offen.
+- **Beim Tippen:** Zeilen mit Farbpunkt, Name (Treffer fett) und Kategorie. Erste Zeile ist das Getippte, solange es nicht genau einem Vorschlag entspricht („„Hafermilch" hinzufügen · Kühlregal"), mit der erkannten Kategorie.
+- Enter / (+) fügt hinzu und leert das Feld. Fokus bleibt.
+- Eine erkannte Menge wird live als Pill im Feld angezeigt („2 ×").
+- Zurück-Taste oder Tippen außerhalb schließt das Feld.
+
+### 5.3 Artikel bearbeiten (Bottom-Sheet)
+
+```
+┌──────────────────────────────────┐
+│            ───                    │
+│ Name   [ Milch                  ] │
+│ Menge  [ – ]  2  [ + ]  [Einheit▾]│  Einheiten: –, Stk, g, kg, ml, l, Pck, Dose, Fl, Bund
+│ Kategorie                          │
+│ (● Obst) (● Brot) (●Kühlregal)…    │  Chip-Raster, aktive Kategorie gefüllt
+│ Notiz  [ laktosefrei            ] │
+│                                    │
+│ [ Löschen ]            [ Fertig ]  │
+└──────────────────────────────────┘
+```
+
+Änderungen werden sofort gespeichert. Eine geänderte Kategorie wird für den Artikel gelernt.
+
+### 5.4 Listen-Sheet
+
+Tippen auf den Titel öffnet die Listen: Name, Anzahl offener Artikel, Häkchen bei der aktiven Liste. Pro Liste ein Stift für Umbenennen und Löschen. Unten „+ Neue Liste".
+
+### 5.5 Einstellungen
+
+Eigene Seite mit Zurück-Pfeil, gruppierte Karten:
+- **Darstellung:** Segment System / Hell / Dunkel
+- **Kategorien:** Reihenfolge mit ↑ ↓, antippen zum Umbenennen, „+ Kategorie"
+- **Gelernte Artikel:** Anzahl, öffnet Liste mit Suchfeld, einzeln löschen, alle zurücksetzen
+- **Daten:** Backup exportieren · Backup importieren
+- **Über:** Version, „Lokal gespeichert, ohne Konto"
+
+## 6. Komponenten
+
+| Komponente | Spezifikation |
+| --- | --- |
+| Checkbox | Kreis 24 px, Rand 2 px `--border-strong`; abgehakt: Füllung `--accent`, Häkchen `--on-accent`, Scale-Pop 0.85 → 1 |
+| Mengen-Pill | Höhe 24, Padding 0 8, `--surface-2`, Meta-Stil, tabellarische Ziffern |
+| Button primär | Höhe 44, Radius 12, `--accent` / `--on-accent`, 600 |
+| Button ghost | transparent, Text `--text`, gedrückt `--surface-2` |
+| Sheet | `--surface`, Radius oben 22, Griff 36×4, Hintergrund `--backdrop`, slide-up 220 ms |
+| Toast | unten über der Eingabeleiste, `--text` als Fläche, `--bg` als Text, Aktion „Rückgängig" in Akzent, 5 s |
+| Eingabeleiste | `--surface` mit oberer Haarlinie, Feld 48 px Radius 14 `--surface-2`, runder Add-Button 48 px Akzent |
+
+## 7. Bewegung
+
+- Ease `cubic-bezier(.2,.7,.2,1)`, kurz 150 ms, normal 220 ms
+- Abhaken: Checkbox-Pop 150 ms → 350 ms Pause → Zeile verschwindet (Höhe/Opacity 200 ms)
+- Duplikat: Zeile blinkt `--accent-subtle` 600 ms
+- `prefers-reduced-motion`: keine Bewegung, nur Farbwechsel
+
+## 8. App-Icon
+
+Ein abgerundetes Quadrat in `#237A4B`. Darauf ein weißer, stilisierter Korb aus drei Strichen. Darüber ein runder Haken, als wäre er gerade abgehakt worden. Monochrom-Variante für Android-Themed-Icons. Wird per Skript aus einer SVG erzeugt (`npm run icons`).
+
+## 9. Sprache und Ton
+
+Deutsch, Du-Form, kurz. Verben auf Buttons („Abschließen", „Hinzufügen"). Keine Ausrufezeichen außer bei „Alles im Korb".

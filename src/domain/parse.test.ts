@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest'
+import { formatQty, parseEntry, splitLines } from './parse'
+
+describe('parseEntry', () => {
+  it.each([
+    ['Milch', { name: 'Milch' }],
+    ['2 Milch', { name: 'Milch', qty: 2 }],
+    ['2x Milch', { name: 'Milch', qty: 2 }],
+    ['2 x Milch', { name: 'Milch', qty: 2 }],
+    ['2xMilch', { name: 'Milch', qty: 2 }],
+    ['Milch x2', { name: 'Milch', qty: 2 }],
+    ['Milch 2x', { name: 'Milch', qty: 2 }],
+    ['500g Hack', { name: 'Hack', qty: 500, unit: 'g' }],
+    ['500 g Hack', { name: 'Hack', qty: 500, unit: 'g' }],
+    ['Hack 500g', { name: 'Hack', qty: 500, unit: 'g' }],
+    ['1,5 l Wasser', { name: 'Wasser', qty: 1.5, unit: 'l' }],
+    ['3 Stk Äpfel', { name: 'Äpfel', qty: 3 }],
+    ['2 Packungen Nudeln', { name: 'Nudeln', qty: 2, unit: 'Pck' }],
+    ['6 Eier', { name: 'Eier', qty: 6 }],
+    ['2 Bio Eier', { name: 'Bio Eier', qty: 2 }],
+    ['½ kg Kartoffeln', { name: 'Kartoffeln', qty: 0.5, unit: 'kg' }],
+    ['  Rote   Zwiebeln ', { name: 'Rote Zwiebeln' }],
+    ['Pizza 4 Käse', { name: 'Pizza 4 Käse' }],
+    ['7up', { name: '7up' }],
+  ])('%s', (input, expected) => {
+    expect(parseEntry(input)).toEqual(expected)
+  })
+})
+
+describe('splitLines', () => {
+  it('strips list markers and blank lines', () => {
+    expect(splitLines('- Milch\n• Brot\n\n[ ] Eier\n- [x] Butter\n1. Käse\n* Wurst')).toEqual([
+      'Milch',
+      'Brot',
+      'Eier',
+      'Butter',
+      'Käse',
+      'Wurst',
+    ])
+  })
+})
+
+describe('formatQty', () => {
+  it('formats German numbers', () => {
+    expect(formatQty(1.5, 'l')).toBe('1,5 l')
+    expect(formatQty(2)).toBe('2')
+    expect(formatQty()).toBe('')
+  })
+})

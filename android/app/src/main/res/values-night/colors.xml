@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark palette (src/index.css, [data-theme='dark']). -->
+    <color name="app_bg">#0F1110</color>
+    <color name="colorPrimary">#0F1110</color>
+    <color name="colorPrimaryDark">#0F1110</color>
+    <color name="colorAccent">#4CC38A</color>
+</resources>
