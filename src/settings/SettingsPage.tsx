@@ -18,17 +18,7 @@ import {
 } from '../ui/icons'
 import { useToast } from '../ui/toastContext'
 
-function Toggle({
-  label,
-  sub,
-  on,
-  onChange,
-}: {
-  label: string
-  sub: string
-  on: boolean
-  onChange: (v: boolean) => void
-}) {
+function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange: (v: boolean) => void }) {
   return (
     <button
       type="button"
@@ -37,10 +27,7 @@ function Toggle({
       aria-checked={on}
       onClick={() => onChange(!on)}
     >
-      <span className="grow">
-        {label}
-        <span className="sub">{sub}</span>
-      </span>
+      <span className="grow">{label}</span>
       <span className="switch" aria-checked={on} aria-hidden="true" />
     </button>
   )
@@ -118,13 +105,11 @@ export function SettingsPage() {
           </div>
           <Toggle
             label="Weniger Animationen"
-            sub="Kein Konfetti, keine Partikel, nichts gleitet"
             on={settings.reducedMotion}
             onChange={(v) => void updateSettings({ reducedMotion: v })}
           />
           <Toggle
             label="Haptik"
-            sub="Leichtes Vibrieren beim Abhaken, Hinzufügen, Löschen"
             on={settings.haptics}
             onChange={(v) => {
               void updateSettings({ haptics: v })
@@ -133,7 +118,6 @@ export function SettingsPage() {
           />
           <Toggle
             label="Töne"
-            sub="Dezentes Plopp und Klick"
             on={settings.sounds}
             onChange={(v) => {
               void updateSettings({ sounds: v })
@@ -143,12 +127,7 @@ export function SettingsPage() {
               }
             }}
           />
-          <Toggle
-            label="Tipps anzeigen"
-            sub="Wechselnde Hinweise unter dem Korb"
-            on={settings.tips}
-            onChange={(v) => void updateSettings({ tips: v })}
-          />
+          <Toggle label="Tipps anzeigen" on={settings.tips} onChange={(v) => void updateSettings({ tips: v })} />
         </div>
 
         <h2 className="card-title">Kategorien · Reihenfolge im Laden</h2>
@@ -262,24 +241,16 @@ export function SettingsPage() {
         <h2 className="card-title">Gemerkt</h2>
         <div className="card">
           <button type="button" className="card-row link" onClick={() => navigate('/settings/artikel')}>
-            <span className="grow">
-              {products.length} Artikel gemerkt
-              <span className="sub">Für Vorschläge und Kategorien</span>
-            </span>
+            <span className="grow">Gemerkte Artikel</span>
+            <span className="row-value">{products.length}</span>
             <IconChevronRight />
           </button>
           <button type="button" className="card-row link" onClick={() => navigate('/settings/vorlagen')}>
-            <span className="grow">
-              Vorlagen
-              <span className="sub">Feste Sets wie „Grundbedarf“ mit einem Tipp einfügen</span>
-            </span>
+            <span className="grow">Vorlagen</span>
             <IconChevronRight />
           </button>
           <button type="button" className="card-row link" onClick={() => navigate('/verlauf')}>
-            <span className="grow">
-              Einkaufsverlauf
-              <span className="sub">Abgeschlossene Einkäufe ansehen und wiederholen</span>
-            </span>
+            <span className="grow">Einkaufsverlauf</span>
             <IconChevronRight />
           </button>
         </div>
