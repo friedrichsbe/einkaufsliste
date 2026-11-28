@@ -2,6 +2,7 @@ import { Capacitor } from '@capacitor/core'
 import { Directory, Filesystem } from '@capacitor/filesystem'
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics'
 import type { FeedbackKind } from '../app/feedback'
+import { Keyboard } from '@capacitor/keyboard'
 import { Share } from '@capacitor/share'
 
 /** Runtime gate: a native build opened in a plain browser stays on the web code paths. */
@@ -66,4 +67,9 @@ export function haptic(kind: FeedbackKind) {
     }
   }
   void run().catch(() => {})
+}
+
+/** A focus() from code does not open the soft keyboard in the WebView; ask for it explicitly. */
+export function showKeyboard() {
+  void Keyboard.show().catch(() => {})
 }

@@ -110,7 +110,7 @@ export function splitLines(input: string): string[] {
     .split(/\r?\n/)
     .map((l) =>
       l
-        .replace(/^\s*(?:[-–•*·]|\[[ xX]?\]|☐|☑|✓|\d+[.)])\s*/u, '')
+        .replace(/^\s*(?:[-–•*·]|▫️?|▪️?|\[[ xX]?\]|☐|☑|✓|\d+[.)])\s*/u, '')
         .replace(/^\s*(?:\[[ xX]?\])\s*/u, '')
         .trim(),
     )

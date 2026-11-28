@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
-import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { HashRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import { useSettings } from '../data/hooks'
-import { ensureSeed } from '../data/settings'
+import { ensureSeed, updateSettings } from '../data/settings'
+import { db } from '../data/db'
+import { ImportSheet } from '../list/ImportSheet'
+import { FOCUS_ADD_EVENT, onAppAction } from './actions'
 import { ListPage } from '../list/ListPage'
 import { ProductsPage } from '../settings/ProductsPage'
 import { SettingsPage } from '../settings/SettingsPage'
@@ -31,8 +34,32 @@ function useTheme(theme: 'system' | 'light' | 'dark') {
   }, [theme])
 }
 
+/** Widget "+", launcher shortcuts and "Teilen an Korb" (src/app/actions.ts). */
+function useAppActions(ready: boolean, onShare: (text: string) => void) {
+  const navigate = useNavigate()
+  useEffect(() => {
+    if (!ready) return
+    return onAppAction((a) => {
+      // Coming back via widget/shortcut: whatever sheet was left open is not what the user wants now.
+      if (a.type !== 'share') document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((d) => d.close())
+      navigate('/')
+      if (a.type === 'add') {
+        // Let the list screen mount (coming from settings) before focusing its add field.
+        window.setTimeout(() => window.dispatchEvent(new Event(FOCUS_ADD_EVENT)), 120)
+      } else if (a.type === 'list') {
+        const id = a.listId
+        if (id) void db.lists.get(id).then((l) => l && updateSettings({ lastListId: id }))
+      } else if (a.type === 'share') {
+        onShare(a.text)
+      }
+    })
+  }, [ready, navigate, onShare])
+}
+
 function Shell() {
   const [ready, setReady] = useState(false)
+  const [shared, setShared] = useState<string | null>(null)
+  useAppActions(ready, setShared)
   const settings = useSettings()
   useTheme(settings?.theme ?? 'system')
 
@@ -52,12 +79,15 @@ function Shell() {
 
   if (!ready || !settings) return null
   return (
-    <Routes>
-      <Route path="/" element={<ListPage />} />
-      <Route path="/settings" element={<SettingsPage />} />
-      <Route path="/settings/artikel" element={<ProductsPage />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <>
+      <Routes>
+        <Route path="/" element={<ListPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/settings/artikel" element={<ProductsPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+      <ImportSheet text={shared} onClose={() => setShared(null)} />
+    </>
   )
 }
 

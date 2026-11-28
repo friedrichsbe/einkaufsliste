@@ -2,6 +2,7 @@ import { categorize } from '../domain/categorize'
 import { CATALOG_ENTRIES } from '../domain/categorize'
 import { OTHER } from '../domain/categories'
 import { normalizeName, parseEntry, splitLines, type ParsedEntry } from '../domain/parse'
+import { isShareHeader } from '../domain/share'
 import type { Item } from '../domain/types'
 import { db, newId } from './db'
 import { rememberProduct } from './products'
@@ -69,7 +70,9 @@ export async function addParsed(listId: string, entry: ParsedEntry, categoryHint
 
 /** Free text from the add bar: one entry, or several when lines were pasted. */
 export async function addText(listId: string, text: string): Promise<AddResult[]> {
-  const lines = splitLines(text)
+  const all = splitLines(text)
+  // A pasted Korb share text: skip its title and aisle headers (a single typed line is always an article).
+  const lines = all.length > 1 ? all.filter((l) => !isShareHeader(l)) : all
   // One transaction for the whole paste: one live-query update instead of one per line.
   return db.transaction('rw', db.items, db.products, db.categories, db.lists, async () => {
     const results: AddResult[] = []

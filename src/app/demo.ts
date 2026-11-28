@@ -1,4 +1,5 @@
 import { db } from '../data/db'
+import { dispatchAppAction } from './actions'
 import { addText, setChecked } from '../data/items'
 import { getSettings, updateSettings } from '../data/settings'
 
@@ -20,11 +21,16 @@ export async function maybeSeedDemo() {
   const listId = (await getSettings()).lastListId
   if (!listId) return
   await db.items.where({ listId }).delete()
-  if (mode === 'empty') return
-  const results = await addText(
-    listId,
-    'Bananen\n6 Eier\n2 Milch\nHafermilch\n500g Hackfleisch\nVollkornbrot\nSpülmittel\nErdbeermarmelade\n1,5 l Cola',
-  )
-  const toCheck = mode === 'done' ? results : results.filter((_, i) => i === 1 || i === 5)
-  for (const r of toCheck) await setChecked(r.id, true)
+  if (mode !== 'empty') {
+    const results = await addText(
+      listId,
+      'Bananen\n6 Eier\n2 Milch\nHafermilch\n500g Hackfleisch\nVollkornbrot\nSpülmittel\nErdbeermarmelade\n1,5 l Cola',
+    )
+    const toCheck = mode === 'done' ? results : results.filter((_, i) => i === 1 || i === 5)
+    for (const r of toCheck) await setChecked(r.id, true)
+  }
+  // Simulate the native launch actions: ?demo&share=… ("Teilen an Korb") or ?demo&action=add (widget "+").
+  const shared = params.get('share')
+  if (shared) dispatchAppAction({ type: 'share', text: shared })
+  if (params.get('action') === 'add') dispatchAppAction({ type: 'add' })
 }

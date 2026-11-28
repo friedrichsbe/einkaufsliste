@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
+import { listToText } from '../domain/share'
+import { buildWidgetPayload } from '../domain/widget'
 import { exportBackup, importBackup } from './backup'
 import { db } from './db'
-import { addText } from './items'
+import { addText, setChecked } from './items'
+import { createList } from './lists'
 import { ensureSeed, getSettings } from './settings'
-import { listToText } from '../domain/share'
 
 describe('backup', () => {
   it('round-trips all data', async () => {
@@ -25,11 +27,44 @@ describe('backup', () => {
 })
 
 describe('share text', () => {
-  it('groups by category in walking order', async () => {
+  it('groups by aisle in walking order with emoji headers', async () => {
     await ensureSeed()
     const listId = (await getSettings()).lastListId!
     await addText(listId, 'Spülmittel\n2 Milch\nBananen')
     const text = listToText('Wocheneinkauf', await db.items.toArray(), await db.categories.toArray())
-    expect(text).toBe('Wocheneinkauf\n\nObst & Gemüse\n• Bananen\n\nKühlregal\n• 2 Milch\n\nHaushalt\n• Spülmittel')
+    expect(text).toBe(
+      '🛒 Wocheneinkauf\n\n🥬 Obst & Gemüse\n▫️ Bananen\n\n🧀 Kühlregal\n▫️ 2 Milch\n\n🧽 Haushalt\n▫️ Spülmittel',
+    )
+  })
+
+  it('can include the basket, and pasting a shared list back gives the same articles', async () => {
+    await ensureSeed()
+    const listId = (await getSettings()).lastListId!
+    const [bread] = await addText(listId, 'Brot\n500 g Hack')
+    await setChecked(bread.id, true)
+    const text = listToText('Liste', await db.items.toArray(), await db.categories.toArray(), { includeDone: true })
+    expect(text).toContain('✅ Im Korb\n✓ Brot')
+    const other = await createList('Kopie')
+    const added = await addText(other, text)
+    expect(added.map((r) => r.name).sort()).toEqual(['Brot', 'Hack'])
+    const hack = await db.items.where({ listId: other, nameKey: 'hack' }).first()
+    expect(hack).toMatchObject({ qty: 500, unit: 'g' })
+  })
+})
+
+describe('widget payload', () => {
+  it('lists open items in walking order with aisle colour and formatted quantity', async () => {
+    await ensureSeed()
+    const listId = (await getSettings()).lastListId!
+    const [, milk] = await addText(listId, 'Spülmittel\n2 Milch\nBananen')
+    await setChecked(milk.id, true)
+    const list = (await db.lists.get(listId))!
+    const p = buildWidgetPayload(list, await db.items.toArray(), await db.categories.toArray())
+    expect(p).toMatchObject({ v: 1, listId, open: 2, total: 3 })
+    expect(p.items.map((i) => [i.name, i.category])).toEqual([
+      ['Bananen', 'Obst & Gemüse'],
+      ['Spülmittel', 'Haushalt'],
+    ])
+    expect(p.items[0].color).toMatch(/^#[0-9A-F]{6}$/i)
   })
 })

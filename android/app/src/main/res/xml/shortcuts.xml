@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Static launcher shortcut; the lists are added as dynamic shortcuts by KorbBridgePlugin.setListShortcuts. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_add"
+        android:shortcutId="add"
+        android:shortcutLongLabel="@string/shortcut_add_long"
+        android:shortcutShortLabel="@string/shortcut_add">
+        <intent
+            android:action="dev.kiste.korb.ADD"
+            android:targetClass="dev.kiste.korb.MainActivity"
+            android:targetPackage="dev.kiste.korb" />
+    </shortcut>
+</shortcuts>

@@ -1,6 +1,7 @@
 import { App } from '@capacitor/app'
 import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core'
 import { SplashScreen } from '@capacitor/splash-screen'
+import { applyPending, syncWidget, watchNative } from './korbBridge'
 
 /** Entry point for everything Android-only. Loaded lazily from main.tsx, only in the native build. */
 export async function initNative() {
@@ -33,6 +34,12 @@ export async function initNative() {
     if (hash && hash !== '/') history.back()
     else void App.minimizeApp()
   })
+
+  // Widgets, shortcuts, share target (Etappe 3): keep the widget fresh, pick up what happened outside the app.
+  watchNative()
+  void applyPending()
+  void App.addListener('resume', () => void applyPending())
+  void App.addListener('pause', () => void syncWidget(true))
 
   requestAnimationFrame(() => void SplashScreen.hide({ fadeOutDuration: 200 }).catch(() => {}))
 }

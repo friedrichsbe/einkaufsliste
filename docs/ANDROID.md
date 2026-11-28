@@ -49,3 +49,24 @@ Keystore einmalig erzeugen (JDK aus Android Studio):
 ```
 
 **Der Keystore gehört nicht ins Repo und muss extern gesichert werden.** Ohne ihn lassen sich keine Updates mehr über die installierte App installieren.
+
+## Widgets, Shortcuts, Teilen (v0.4)
+
+Nativer Code in Kotlin unter `android/app/src/main/java/dev/kiste/korb/`:
+
+| Datei | Aufgabe |
+| --- | --- |
+| `KorbBridgePlugin.kt` | Capacitor-Plugin `KorbBridge`: `updateWidget`, `takePending`, `setListShortcuts`, Event `appAction` |
+| `KorbStore.kt` | SharedPreferences: Widget-Payload, im Widget abgehakte Artikel, wartende Start-Aktion |
+| `KorbIntents.kt` | Intents `dev.kiste.korb.ADD`, `dev.kiste.korb.OPEN_LIST` und `ACTION_SEND` → Aktion für die Web-App |
+| `ListWidget.kt` + `ListWidgetService.kt` | Listen-Widget (scrollbare Liste, Kategorie-Überschriften, Abhaken per Tipp, „+“) |
+| `QuickAddWidget.kt` | 1×1-Widget „+“ |
+
+Datenfluss:
+
+- **App → Widget:** Dexie `liveQuery` (`src/native/korbBridge.ts`) baut den Payload (`src/domain/widget.ts`, `v: 1`) für die aktuelle Liste und ruft `updateWidget` auf. Gleiche Payloads werden nicht doppelt gesendet; beim `pause`-Event wird erzwungen synchronisiert.
+- **Widget → App:** Ein Tipp auf einen Artikel ruft `KorbStore.markChecked` auf. Der Artikel verschwindet sofort aus dem Widget, die ID wird vorgemerkt. Beim Start und bei `resume` holt `applyPending()` die Vormerkungen ab und hakt die Artikel in IndexedDB ab, sofern sie noch offen sind.
+- **Start-Aktionen:** Widget-„+“, Shortcuts und „Teilen an Korb“ legen eine Aktion ab (Kaltstart: `load()`, laufende App: `handleOnNewIntent` + Event). Die Web-App verarbeitet sie in `src/app/actions.ts`: Eingabe fokussieren (mit `@capacitor/keyboard`), Liste wechseln oder das Import-Sheet öffnen.
+- **Shortcuts:** statisch „Artikel hinzufügen“ (`res/xml/shortcuts.xml`), dynamisch bis zu drei Listen.
+
+Im Browser simulieren (nur Dev-Server): `/?demo&action=add` und `/?demo=empty&share=<Text>`.

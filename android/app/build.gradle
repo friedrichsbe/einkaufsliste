@@ -1,4 +1,5 @@
 apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.android'
 
 // Release signing. CI passes the keystore via environment variables (see .github/workflows/android-release.yml);
 // locally an untracked android/keystore.properties with the same four keys works too. Without either, the release
@@ -43,6 +44,10 @@ android {
             if (releaseStoreFile) signingConfig signingConfigs.release
         }
     }
+}
+
+kotlin {
+    jvmToolchain(21)
 }
 
 repositories {

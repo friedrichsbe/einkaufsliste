@@ -1,4 +1,6 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { FOCUS_ADD_EVENT } from '../app/actions'
+import { showKeyboard } from '../app/platform'
 import { addParsed, addText, type AddResult } from '../data/items'
 import { frequent, suggest, type Suggestion } from '../data/products'
 import { categorize } from '../domain/categorize'
@@ -57,6 +59,16 @@ export function AddBar({ listId, products, categories, openKeys, onAdded }: Prop
   const chips = useMemo(() => (query ? [] : frequent(products, openKeys)), [query, products, openKeys])
 
   const refocus = () => input.current?.focus()
+
+  // Widget "+" / launcher shortcut: jump straight into typing.
+  useEffect(() => {
+    const focus = () => {
+      input.current?.focus()
+      showKeyboard()
+    }
+    window.addEventListener(FOCUS_ADD_EVENT, focus)
+    return () => window.removeEventListener(FOCUS_ADD_EVENT, focus)
+  }, [])
 
   // Clear the field right away (before the write finishes): fast typists keep typing the next article.
   const reset = () => {

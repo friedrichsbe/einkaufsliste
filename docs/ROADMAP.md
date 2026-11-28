@@ -27,7 +27,7 @@ Reiner Web-Code, kein neuer nativer Code.
 | 18 | Horizontal wischen wechselt die Liste, Punkte unter dem Titel. |
 | 19 | Lange halten und ziehen: Artikel in eine andere Kategorie verschieben (wird gelernt). |
 
-## Etappe 3 – Android-Integration (v0.4.0)
+## Etappe 3 – Android-Integration (v0.4.0) ✓
 
 Nativer Code (Kotlin) in `android/`, Brücke über ein eigenes Capacitor-Plugin wie beim Gym-Tracker.
 

@@ -36,7 +36,10 @@ export function Sheet({ open, title, onClose, children }: SheetProps) {
         <>
           <div className="sheet-grab" aria-hidden="true" />
           <div className="sheet-head">
-            <h2>{title}</h2>
+            {/* Initial focus on the title, not the close button (no focus ring on open; screen readers start here). */}
+            <h2 tabIndex={-1} autoFocus>
+              {title}
+            </h2>
             <button type="button" className="icon-btn" aria-label="Schließen" onClick={onClose}>
               <IconX />
             </button>

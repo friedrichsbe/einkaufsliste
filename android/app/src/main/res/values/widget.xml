@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Widget palette (src/index.css, light). values-night/widget.xml holds the dark one. -->
+    <color name="widget_bg">#FFFDF8</color>
+    <color name="widget_text">#22231C</color>
+    <color name="widget_muted">#6B6C5F</color>
+    <color name="widget_pill">#EFE9DC</color>
+    <color name="widget_accent">#237A4B</color>
+    <color name="widget_on_accent">#FFFFFF</color>
+
+    <string name="widget_list_name">Einkaufsliste</string>
+    <string name="widget_list_description">Offene Artikel deiner aktuellen Liste, zum Abhaken</string>
+    <string name="widget_quick_name">Korb +</string>
+    <string name="widget_quick_description">Artikel schnell hinzufügen</string>
+    <string name="widget_add">Artikel hinzufügen</string>
+    <string name="widget_list_no_data">Öffne Korb einmal, dann erscheint hier deine Liste.</string>
+    <string name="widget_list_empty">Die Liste ist leer. Tippe auf +</string>
+    <string name="widget_list_all_done">Alles im Korb!</string>
+    <string name="shortcut_add">Hinzufügen</string>
+    <string name="shortcut_add_long">Artikel hinzufügen</string>
+    <plurals name="widget_open">
+        <item quantity="one">%d offen</item>
+        <item quantity="other">%d offen</item>
+    </plurals>
+</resources>

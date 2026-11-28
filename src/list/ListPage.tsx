@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { feedback, motionReduced } from '../app/feedback'
-import { shareText } from '../app/platform'
 import { UpdateBanner } from '../app/UpdateBanner'
 import { useCategories, useItems, useLists, useProducts, useSettings } from '../data/hooks'
 import { clearChecked, deleteItem, restoreItems, setChecked, updateItem, type AddResult } from '../data/items'
 import { updateSettings } from '../data/settings'
-import { groupOpen, listToText } from '../domain/share'
+import { groupOpen } from '../domain/share'
 import type { Item } from '../domain/types'
 import { Buddy, type BuddyMood } from '../ui/Buddy'
 import { IconChevronDown, IconSettings, IconShare } from '../ui/icons'
@@ -17,6 +16,7 @@ import { DONE_LINES, EMPTY_LINES, pick } from './phrases'
 import { ItemRow } from './ItemRow'
 import { ItemSheet } from './ItemSheet'
 import { ListsSheet } from './ListsSheet'
+import { ShareSheet } from './ShareSheet'
 import { useItemDrag } from './useItemDrag'
 
 /** How long a row needs to slide out and fold away before the data really goes. */
@@ -49,6 +49,7 @@ export function ListPage() {
 
   const [editId, setEditId] = useState<string | null>(null)
   const [listsOpen, setListsOpen] = useState(false)
+  const [shareOpen, setShareOpen] = useState(false)
   const [flash, setFlash] = useState<Set<string>>(() => new Set())
   const [removing, setRemoving] = useState<Set<string>>(() => new Set())
   const [celebration, setCelebration] = useState(0)
@@ -197,11 +198,6 @@ export function ListPage() {
     )
   }
 
-  const share = async () => {
-    const outcome = await toast.guard(() => shareText(list.name, listToText(list.name, items, categories)))
-    if (outcome === 'copied') toast.show('Liste in die Zwischenablage kopiert')
-  }
-
   const row = (i: Item, color?: string) => (
     <ItemRow
       key={i.id}
@@ -246,7 +242,7 @@ export function ListPage() {
           type="button"
           className="icon-btn"
           aria-label="Liste teilen"
-          onClick={() => void share()}
+          onClick={() => setShareOpen(true)}
           disabled={!groups.length}
         >
           <IconShare />
@@ -351,6 +347,13 @@ export function ListPage() {
         categories={categories}
         onClose={() => setEditId(null)}
         onDelete={onDelete}
+      />
+      <ShareSheet
+        open={shareOpen}
+        list={list}
+        items={items}
+        categories={categories}
+        onClose={() => setShareOpen(false)}
       />
       <ListsSheet open={listsOpen} activeId={list.id} onClose={() => setListsOpen(false)} />
       {celebration > 0 && <Confetti key={celebration} />}

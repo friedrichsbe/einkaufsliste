@@ -39,3 +39,9 @@ export async function saveFile(filename: string, blob: Blob): Promise<boolean> {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
   return true
 }
+
+/** Android: open the soft keyboard for a field focused from code (widget "+", shortcut). */
+export function showKeyboard() {
+  const n = native()
+  if (n) void n.then((b) => b.isNative() && b.showKeyboard())
+}

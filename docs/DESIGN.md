@@ -184,3 +184,10 @@ Deutsch, Du-Form, kurz. Verben auf Buttons („Abschließen", „Hinzufügen"). 
 | Seite seitlich wischen | vorige / nächste Liste | Punkte unter dem Titel, Inhalt gleitet herein |
 
 Leert sich eine Kategorie, klappt die ganze Karte weich zu (`.group-wrap`, CSS `:has`).
+
+## 12. v0.4 – Widgets, Teilen
+
+- **Listen-Widget** (3×3, skalierbar): Karte in `--surface` mit Radius 24, Kopf mit Listenname und „n offen“, runder „+“-Button in Akzentfarbe. Darunter scrollbar die offenen Artikel in Gang-Reihenfolge, über jedem Gang dessen Name in der Gangfarbe, der Kreis zum Abhaken ebenfalls in der Gangfarbe, Menge als Pill. Leer: „Alles im Korb!“ bzw. „Die Liste ist leer“. Hell/Dunkel über `values-night`.
+- **Schnell-Widget** (1×1): Quadrat in Akzentfarbe mit weißem „+“.
+- **Liste teilen:** Sheet mit „Nur offene / Mit Erledigtem“ und Vorschau. Format: `🛒 Name`, Gang-Überschriften mit Emoji, Artikel mit `▫️`, Erledigtes unter `✅ Im Korb` mit `✓`. Wird so ein Text wieder eingefügt, ergibt er dieselben Artikel.
+- **Teilen an Korb:** Sheet mit jeder erkannten Zeile (Kategorie-Farbe, Menge, Gang), antippbar zum Ab- und Anwählen. Plauder-Zeilen (enden auf `:`, `?`, `!`) sind vorab abgewählt. Wahl der Ziel-Liste, wenn es mehrere gibt.
