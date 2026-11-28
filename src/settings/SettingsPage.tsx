@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { feedback, setFeedbackPrefs } from '../app/feedback'
 import { saveFile } from '../app/platform'
 import { addCategory, deleteCategory, moveCategory, renameCategory } from '../data/categories'
 import { useCategories, useProducts, useSettings } from '../data/hooks'
@@ -16,6 +17,34 @@ import {
   IconUpload,
 } from '../ui/icons'
 import { useToast } from '../ui/toastContext'
+
+function Toggle({
+  label,
+  sub,
+  on,
+  onChange,
+}: {
+  label: string
+  sub: string
+  on: boolean
+  onChange: (v: boolean) => void
+}) {
+  return (
+    <button
+      type="button"
+      className="card-row link toggle"
+      role="switch"
+      aria-checked={on}
+      onClick={() => onChange(!on)}
+    >
+      <span className="grow">
+        {label}
+        <span className="sub">{sub}</span>
+      </span>
+      <span className="switch" aria-checked={on} aria-hidden="true" />
+    </button>
+  )
+}
 
 const THEMES: Array<{ id: Theme; label: string }> = [
   { id: 'system', label: 'System' },
@@ -87,6 +116,33 @@ export function SettingsPage() {
               ))}
             </div>
           </div>
+          <Toggle
+            label="Weniger Animationen"
+            sub="Kein Konfetti, keine Partikel, nichts gleitet"
+            on={settings.reducedMotion}
+            onChange={(v) => void updateSettings({ reducedMotion: v })}
+          />
+          <Toggle
+            label="Haptik"
+            sub="Leichtes Vibrieren beim Abhaken, Hinzufügen, Löschen"
+            on={settings.haptics}
+            onChange={(v) => {
+              void updateSettings({ haptics: v })
+              if (v) navigator.vibrate?.(12)
+            }}
+          />
+          <Toggle
+            label="Töne"
+            sub="Dezentes Plopp und Klick"
+            on={settings.sounds}
+            onChange={(v) => {
+              void updateSettings({ sounds: v })
+              if (v) {
+                setFeedbackPrefs({ reducedMotion: settings.reducedMotion, haptics: false, sounds: true })
+                feedback('add')
+              }
+            }}
+          />
         </div>
 
         <h2 className="card-title">Kategorien · Reihenfolge im Laden</h2>

@@ -7,6 +7,9 @@ export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'system',
   lastListId: null,
   checkedCollapsed: false,
+  reducedMotion: false,
+  haptics: true,
+  sounds: false,
 }
 
 export async function getSettings(): Promise<AppSettings> {

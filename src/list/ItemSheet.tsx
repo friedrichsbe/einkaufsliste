@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { deleteItem, restoreItems, updateItem } from '../data/items'
+import { updateItem } from '../data/items'
 import { formatQty, UNITS } from '../domain/parse'
 import type { Category, Item } from '../domain/types'
 import { IconMinus, IconPlus, IconTrash } from '../ui/icons'
@@ -10,6 +10,8 @@ interface Props {
   item: Item | undefined
   categories: Category[]
   onClose: () => void
+  /** The list animates the row out, deletes and offers undo. */
+  onDelete: (item: Item) => void
 }
 
 /** Sensible step per unit: 100 g, ½ l, one piece … */
@@ -25,13 +27,13 @@ function parseNumber(raw: string): number | undefined {
 }
 
 /** Edit an item (docs/DESIGN.md §5.3). Quantity, unit and category save instantly; text fields on close. */
-export function ItemSheet({ item, categories, onClose }: Props) {
+export function ItemSheet({ item, categories, onClose, onDelete }: Props) {
   if (!item) return null
   // Keyed: opening another item starts with fresh form state (live updates of the same item keep the drafts).
-  return <ItemForm key={item.id} item={item} categories={categories} onClose={onClose} />
+  return <ItemForm key={item.id} item={item} categories={categories} onClose={onClose} onDelete={onDelete} />
 }
 
-function ItemForm({ item, categories, onClose }: Props & { item: Item }) {
+function ItemForm({ item, categories, onClose, onDelete }: Props & { item: Item }) {
   const toast = useToast()
   const [name, setName] = useState(item.name)
   const [note, setNote] = useState(item.note ?? '')
@@ -63,10 +65,9 @@ function ItemForm({ item, categories, onClose }: Props & { item: Item }) {
   }
   const inc = () => setQty(current === undefined ? (step === 1 ? 2 : step) : Math.round((current + step) * 100) / 100)
 
-  const remove = async () => {
+  const remove = () => {
     onClose()
-    const removed = await deleteItem(item.id)
-    if (removed) toast.undo(`„${removed.name}“ gelöscht`, () => void restoreItems([removed]))
+    onDelete(item)
   }
 
   return (
@@ -161,7 +162,7 @@ function ItemForm({ item, categories, onClose }: Props & { item: Item }) {
       </div>
 
       <div className="sheet-actions">
-        <button type="button" className="btn danger" onClick={() => void remove()}>
+        <button type="button" className="btn danger" onClick={remove}>
           <IconTrash /> Löschen
         </button>
         <button type="button" className="btn primary" onClick={close}>

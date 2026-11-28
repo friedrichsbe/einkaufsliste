@@ -6,17 +6,25 @@
 
 :root {
   color-scheme: light;
-  --bg: #f6f5f1;
-  --surface: #ffffff;
-  --surface-2: #efeee9;
-  --surface-3: #e5e4de;
-  --pressed: rgba(28, 30, 28, 0.06);
-  --border: rgba(28, 30, 28, 0.09);
-  --border-strong: rgba(28, 30, 28, 0.22);
-  --text: #1b1d1b;
-  --text-2: #3f443f;
-  --muted: #676d68;
-  --faint: #a3a8a4;
+  --bg: #f4f0e6;
+  --surface: #fffdf8;
+  --surface-2: #efe9dc;
+  --surface-3: #e3dccb;
+  --pressed: rgba(70, 58, 30, 0.06);
+  --border: rgba(70, 58, 30, 0.1);
+  --border-strong: rgba(70, 58, 30, 0.24);
+  --text: #22231c;
+  --text-2: #45473d;
+  --muted: #6b6c5f;
+  --faint: #a9a898;
+  --card-shadow: 0 0 0 1px rgba(70, 58, 30, 0.06), 0 1px 2px rgba(70, 58, 30, 0.06), 0 6px 18px rgba(70, 58, 30, 0.05);
+  /* Illustration palette (Korb character) */
+  --basket: #d4a462;
+  --basket-dark: #a97a3c;
+  --basket-light: #ecc98f;
+  --leaf: #7fbf5c;
+  --cheek: #f2a08a;
+  --ink: #3b3328;
 
   --accent: #237a4b;
   --accent-hover: #1c6a40;
@@ -31,8 +39,8 @@
 
   --backdrop: rgba(18, 20, 18, 0.34);
   --toast-bg: #1b1d1b;
-  --toast-text: #f6f5f1;
-  --shadow-bar: 0 -1px 0 var(--border), 0 -8px 24px rgba(20, 22, 20, 0.05);
+  --toast-text: #f4f0e6;
+  --shadow-bar: 0 -1px 0 var(--border), 0 -8px 24px rgba(70, 58, 30, 0.06);
   --shadow-lg: 0 2px 6px rgba(16, 18, 16, 0.05), 0 16px 40px rgba(16, 18, 16, 0.14);
 
   --space-1: 4px;
@@ -44,7 +52,8 @@
   --space-8: 32px;
   --radius-sm: 8px;
   --radius: 14px;
-  --radius-lg: 22px;
+  --radius-lg: 24px;
+  --radius-card: 20px;
   --touch: 44px;
   --content-w: 640px;
   --bar-h: 72px;
@@ -55,23 +64,31 @@
 
   --font: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --dur-fast: 150ms;
   --dur: 220ms;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0f1110;
-  --surface: #171a18;
-  --surface-2: #1f2320;
-  --surface-3: #2a2f2b;
+  --bg: #11120e;
+  --surface: #1a1b16;
+  --surface-2: #23251e;
+  --surface-3: #2f3128;
   --pressed: rgba(255, 255, 255, 0.06);
   --border: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.24);
-  --text: #e8ece9;
-  --text-2: #c2c8c3;
-  --muted: #8d958f;
-  --faint: #59605b;
+  --text: #ecebe2;
+  --text-2: #c7c6bb;
+  --muted: #97978a;
+  --faint: #5f6056;
+  --card-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --basket: #c4955a;
+  --basket-dark: #94693a;
+  --basket-light: #dcb87e;
+  --leaf: #79b85a;
+  --cheek: #d98a76;
+  --ink: #2a241b;
 
   --accent: #4cc38a;
   --accent-hover: #63d19b;
@@ -83,8 +100,8 @@
   --danger-subtle: rgba(240, 138, 128, 0.1);
 
   --backdrop: rgba(0, 0, 0, 0.58);
-  --toast-bg: #e8ece9;
-  --toast-text: #0f1110;
+  --toast-bg: #ecebe2;
+  --toast-text: #11120e;
   --shadow-bar: 0 -1px 0 var(--border);
   --shadow-lg: 0 2px 8px rgba(0, 0, 0, 0.4), 0 20px 48px rgba(0, 0, 0, 0.5);
 }
@@ -369,8 +386,13 @@ select.field {
   padding: var(--space-1) 0 calc(var(--bar-h) + var(--safe-bottom) + var(--space-8));
 }
 
+/* Each aisle is a soft card (docs/DESIGN.md §5.1). */
 .group {
-  margin-bottom: var(--space-2);
+  margin: 0 var(--space-3) var(--space-3);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
 }
 
 .group-head {
@@ -379,7 +401,7 @@ select.field {
   gap: var(--space-2);
   padding: var(--space-3) var(--space-4) var(--space-1);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 650;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
@@ -387,29 +409,108 @@ select.field {
 
 .group-head .count {
   margin-left: auto;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--c, var(--faint)) 14%, transparent);
+  color: color-mix(in srgb, var(--c, var(--muted)) 75%, var(--text));
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
 }
 
 .dot {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   flex: none;
   background: var(--c, var(--faint));
 }
 
+/* Row wrapper: collapses/expands smoothly via grid rows (enter, check-away, delete). */
+.row {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows 260ms var(--ease),
+    opacity 220ms var(--ease);
+}
+
+.row-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.row.collapsing {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.row.entering {
+  animation: row-in 420ms var(--ease);
+}
+
+.row.entering .item {
+  animation: item-pop 460ms var(--spring);
+}
+
+.row.removing {
+  grid-template-rows: 0fr;
+  transition-delay: 120ms;
+}
+
+.row.removing .item {
+  transform: translateX(-40%);
+  opacity: 0;
+  transition:
+    transform 260ms var(--ease),
+    opacity 220ms var(--ease);
+}
+
+@keyframes row-in {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+  to {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+@keyframes item-pop {
+  0% {
+    transform: scale(0.94) translateY(6px);
+  }
+  100% {
+    transform: none;
+  }
+}
+
 .item {
+  position: relative;
   display: flex;
   align-items: center;
   min-height: 52px;
   padding-left: var(--space-4);
-  transition:
-    background var(--dur-fast) var(--ease),
-    opacity var(--dur) var(--ease);
+  transition: background var(--dur-fast) var(--ease);
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+}
+
+/* Hairline between rows, indented to the text like a real list. */
+.row + .row .item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 52px;
+  right: var(--space-4);
+  height: 1px;
+  background: var(--border);
 }
 
 .item-main {
@@ -433,12 +534,21 @@ select.field {
 }
 
 .item-name {
-  display: block;
+  /* inline: the animated strike-through follows the text, not the whole row */
+  display: inline;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
   font-size: 17px;
   font-weight: 450;
   line-height: 1.3;
   overflow-wrap: anywhere;
-  transition: color var(--dur-fast) var(--ease);
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 55%;
+  background-size: 0% 1.5px;
+  transition:
+    color 200ms var(--ease),
+    background-size 260ms var(--ease);
 }
 
 .item-note {
@@ -461,6 +571,7 @@ select.field {
   text-align: center;
   font-variant-numeric: tabular-nums;
   color: var(--text-2);
+  transition: opacity var(--dur) var(--ease);
 }
 
 .item .edit {
@@ -472,65 +583,105 @@ select.field {
   position: relative;
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   flex: none;
-  border: 2px solid var(--border-strong);
+  border: 2px solid color-mix(in srgb, var(--c, var(--border-strong)) 55%, var(--border-strong));
   border-radius: 50%;
   transition:
-    background var(--dur-fast) var(--ease),
-    border-color var(--dur-fast) var(--ease),
-    transform var(--dur-fast) var(--ease);
+    background 160ms var(--ease),
+    border-color 160ms var(--ease);
 }
 
 .check svg {
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
   color: var(--on-accent);
-  opacity: 0;
-  transition: opacity var(--dur-fast) var(--ease);
+  overflow: visible;
+}
+
+.check svg path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 240ms var(--ease) 70ms;
 }
 
 .item.is-checked .check {
   background: var(--accent);
   border-color: var(--accent);
-  animation: pop var(--dur-fast) var(--ease);
+  animation: check-pop 380ms var(--spring);
 }
 
-.item.is-checked .check svg {
-  opacity: 1;
+.item.is-checked .check svg path {
+  stroke-dashoffset: 0;
 }
 
 .item.is-checked .item-name {
   color: var(--faint);
-  text-decoration: line-through;
-  text-decoration-thickness: 1.5px;
+  background-size: 100% 1.5px;
 }
 
 .item.is-checked .qty {
   opacity: 0.5;
 }
 
-.item.leaving {
-  opacity: 0.4;
-}
-
-.item.flash {
-  animation: flash 900ms var(--ease);
-}
-
-@keyframes pop {
-  from {
-    transform: scale(0.82);
+@keyframes check-pop {
+  0% {
+    transform: scale(0.7);
   }
-  to {
+  55% {
+    transform: scale(1.18);
+  }
+  100% {
     transform: scale(1);
   }
 }
 
+/* Little burst of dots in the aisle colour when an item is checked. */
+.burst {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  pointer-events: none;
+}
+
+.burst i {
+  position: absolute;
+  left: -3.5px;
+  top: -3.5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c, var(--accent));
+  opacity: 0;
+  animation: burst 520ms var(--ease) forwards;
+}
+
+.burst i:nth-child(even) {
+  width: 5px;
+  height: 5px;
+  left: -2.5px;
+  top: -2.5px;
+  background: var(--accent);
+}
+
+@keyframes burst {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--a)) translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(-30px) scale(0.4);
+  }
+}
+
+.item.flash {
+  animation: flash 1100ms var(--ease);
+}
+
 @keyframes flash {
   0%,
-  60% {
+  55% {
     background: var(--accent-subtle);
   }
   100% {
@@ -538,13 +689,17 @@ select.field {
   }
 }
 
+/* "Im Korb": the same card, quieter. */
+.group.done {
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
 .done-head {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin-top: var(--space-4);
   padding: 0 var(--space-2) 0 var(--space-4);
-  border-top: 1px solid var(--border);
 }
 
 .done-toggle {
@@ -554,7 +709,7 @@ select.field {
   min-height: var(--touch);
   margin-right: auto;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 650;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
@@ -570,56 +725,181 @@ select.field {
   transform: rotate(-90deg);
 }
 
-.all-done {
-  margin: var(--space-6) var(--space-4) var(--space-2);
-  padding: var(--space-5);
-  border-radius: var(--radius);
-  background: var(--accent-subtle);
+/* Empty list and "all done": the Korb character (src/ui/Buddy.tsx). */
+.hero {
+  padding: 9vh var(--space-8) var(--space-6);
   text-align: center;
 }
 
-.all-done h2 {
-  margin: 0 0 var(--space-1);
-  font-size: 18px;
-  font-weight: 650;
+.hero .buddy {
+  width: 168px;
+  height: auto;
+  margin: 0 auto var(--space-3);
+  display: block;
 }
 
-.all-done p {
-  margin: 0 0 var(--space-4);
-  color: var(--text-2);
-}
-
-.empty {
-  padding: 18vh var(--space-8) 0;
-  text-align: center;
-}
-
-.empty-mark {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  margin: 0 auto var(--space-4);
-  border-radius: 20px;
-  background: var(--accent-subtle);
-  color: var(--accent-text);
-}
-
-.empty-mark svg {
-  width: 30px;
-  height: 30px;
-}
-
-.empty h2 {
+.hero h2 {
   margin: 0 0 var(--space-2);
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 650;
+  letter-spacing: -0.01em;
 }
 
-.empty p {
+.hero p {
   margin: 0 auto;
   max-width: 300px;
   color: var(--muted);
+}
+
+.hero .btn {
+  margin-top: var(--space-5);
+}
+
+.hero.all-done {
+  padding-top: var(--space-6);
+}
+
+.buddy .float {
+  animation: float 3.2s ease-in-out infinite;
+  transform-origin: 80px 120px;
+}
+
+.buddy .zz text {
+  animation: zz 2.8s ease-in-out infinite;
+  opacity: 0;
+}
+
+.buddy .zz text:nth-child(2) {
+  animation-delay: 0.9s;
+}
+
+.buddy .zz text:nth-child(3) {
+  animation-delay: 1.8s;
+}
+
+.buddy.happy .float {
+  animation: hop 1.6s var(--ease) infinite;
+}
+
+.buddy .twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: twinkle 1.6s ease-in-out infinite;
+}
+
+.buddy .twinkle:nth-of-type(2) {
+  animation-delay: 0.5s;
+}
+
+.buddy .twinkle:nth-of-type(3) {
+  animation-delay: 1s;
+}
+
+.buddy.cheer .float {
+  animation: cheer 900ms var(--spring) 1;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes zz {
+  0% {
+    opacity: 0;
+    transform: translate(0, 6px);
+  }
+  30% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(10px, -16px);
+  }
+}
+
+@keyframes hop {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  20% {
+    transform: translateY(-9px) scale(0.98, 1.03);
+  }
+  40% {
+    transform: translateY(0) scale(1.04, 0.96);
+  }
+}
+
+@keyframes cheer {
+  0% {
+    transform: scale(0.6) rotate(-8deg);
+  }
+  60% {
+    transform: scale(1.08) rotate(4deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+/* Confetti when the last item lands in the basket. */
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.confetti i {
+  position: absolute;
+  top: -12px;
+  left: var(--x);
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--c);
+  animation: fall var(--d) cubic-bezier(0.3, 0.6, 0.5, 1) var(--delay) forwards;
+  opacity: 0;
+}
+
+.confetti i:nth-child(3n) {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+@keyframes fall {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), 105vh) rotate(var(--r));
+  }
 }
 
 /* ==========================================================================
@@ -1186,4 +1466,49 @@ select.field {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* Setting "Weniger Animationen": same as the OS preference, but chosen in the app. */
+:root.reduce-motion *,
+:root.reduce-motion *::before,
+:root.reduce-motion *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Settings: switch rows */
+.switch {
+  position: relative;
+  width: 46px;
+  height: 28px;
+  flex: none;
+  border-radius: 14px;
+  background: var(--surface-3);
+  transition: background var(--dur-fast) var(--ease);
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: transform 220ms var(--spring);
+}
+
+.switch[aria-checked='true'] {
+  background: var(--accent);
+}
+
+.switch[aria-checked='true']::after {
+  transform: translateX(18px);
+}
+
+.card-row.toggle {
+  padding-top: var(--space-3);
+  padding-bottom: var(--space-3);
 }

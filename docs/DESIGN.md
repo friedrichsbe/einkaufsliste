@@ -16,9 +16,9 @@ Nur semantische Tokens, Komponenten nutzen nie Rohfarben.
 
 | Token | Hell | Dunkel | Verwendung |
 | --- | --- | --- | --- |
-| `--bg` | `#F6F5F1` | `#0F1110` | Seitenhintergrund (warmes Papier / fast schwarz) |
-| `--surface` | `#FFFFFF` | `#171A18` | Karten, Sheets, Eingabeleiste |
-| `--surface-2` | `#EFEEE9` | `#1F2320` | Felder, Chips, gedrückt |
+| `--bg` | `#F4F0E6` | `#11120E` | Seitenhintergrund (warmes Papier / fast schwarz) |
+| `--surface` | `#FFFDF8` | `#1A1B16` | Karten, Sheets, Eingabeleiste |
+| `--surface-2` | `#EFE9DC` | `#23251E` | Felder, Chips, gedrückt |
 | `--border` | `rgba(28,30,28,.09)` | `rgba(255,255,255,.08)` | Haarlinien |
 | `--text` | `#1B1D1B` | `#E8ECE9` | Primärtext |
 | `--muted` | `#676D68` | `#8D958F` | Sekundärtext, Kategorien |
@@ -160,3 +160,12 @@ Ein abgerundetes Quadrat in `#237A4B`. Darauf ein weißer, stilisierter Korb aus
 ## 9. Sprache und Ton
 
 Deutsch, Du-Form, kurz. Verben auf Buttons („Abschließen", „Hinzufügen"). Keine Ausrufezeichen außer bei „Alles im Korb".
+
+## 10. v0.2 – Optik & Gefühl
+
+- **Farbwelt:** cremiges Papier statt Grau, warme Haarlinien und Schatten; das Grün bleibt. Kategorien liegen in weichen Karten (Radius 20), die Anzahl als getönte Pill in der Kategoriefarbe, die Checkbox-Kontur in der Kategoriefarbe.
+- **Korb-Charakter** (`src/ui/Buddy.tsx`): schläft oder wartet bei leerer Liste, hüpft voller Lebensmittel bei „Alles im Korb“. Farben über `--basket*`, `--leaf`, `--cheek`, `--ink`.
+- **Abhaken:** Häkchen zeichnet sich (240 ms), Checkbox federt (Spring), 8 Partikel in Kategoriefarbe, der Strich zieht sich über den Text, nach 420 ms klappt die Zeile zu (260 ms), dann wird gespeichert.
+- **Hinzufügen / Rückgängig:** Zeilen wachsen auf und ploppen (Spring), kurzes Leuchten. **Löschen / Abschließen:** Zeile schiebt sich nach links raus und klappt zu.
+- **Feier:** letzter offener Artikel → Konfetti (42 Teile), Korb springt, Fanfare und Haptik-Muster.
+- **Feedback** (`src/app/feedback.ts`): Haptik nach Ereignis abgestuft, Töne per Web Audio synthetisiert (standardmäßig aus). Einstellungen „Weniger Animationen“, „Haptik“, „Töne“.

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- App palette (src/index.css, light theme). values-night/colors.xml has the dark one. -->
-    <color name="app_bg">#F6F5F1</color>
-    <color name="colorPrimary">#F6F5F1</color>
-    <color name="colorPrimaryDark">#F6F5F1</color>
+    <color name="app_bg">#F4F0E6</color>
+    <color name="colorPrimary">#F4F0E6</color>
+    <color name="colorPrimaryDark">#F4F0E6</color>
     <color name="colorAccent">#237A4B</color>
 </resources>

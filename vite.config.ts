@@ -25,7 +25,7 @@ export default defineConfig(({ mode }) => {
           short_name: 'Korb',
           description: 'Schnelle, lokale Einkaufsliste.',
           lang: 'de',
-          theme_color: '#F6F5F1',
+          theme_color: '#F4F0E6',
           background_color: '#237A4B',
           display: 'standalone',
           orientation: 'portrait',

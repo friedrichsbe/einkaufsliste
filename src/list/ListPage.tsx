@@ -1,17 +1,25 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { feedback, motionReduced } from '../app/feedback'
 import { shareText } from '../app/platform'
 import { UpdateBanner } from '../app/UpdateBanner'
 import { useCategories, useItems, useLists, useProducts, useSettings } from '../data/hooks'
-import { clearChecked, restoreItems, setChecked, type AddResult } from '../data/items'
+import { clearChecked, deleteItem, restoreItems, setChecked, type AddResult } from '../data/items'
 import { updateSettings } from '../data/settings'
 import { groupOpen, listToText } from '../domain/share'
-import { IconBasket, IconChevronDown, IconSettings, IconShare } from '../ui/icons'
+import type { Item } from '../domain/types'
+import { Buddy, type BuddyMood } from '../ui/Buddy'
+import { IconChevronDown, IconSettings, IconShare } from '../ui/icons'
 import { useToast } from '../ui/toastContext'
 import { AddBar } from './AddBar'
+import { Confetti } from './Celebration'
+import { DONE_LINES, EMPTY_LINES, pick } from './phrases'
 import { ItemRow } from './ItemRow'
 import { ItemSheet } from './ItemSheet'
 import { ListsSheet } from './ListsSheet'
+
+/** How long a row needs to slide out and fold away before the data really goes. */
+const REMOVE_MS = 400
 
 function useScrolled() {
   const [scrolled, setScrolled] = useState(false)
@@ -38,7 +46,23 @@ export function ListPage() {
 
   const [editId, setEditId] = useState<string | null>(null)
   const [listsOpen, setListsOpen] = useState(false)
-  const [flash, setFlash] = useState<{ id: string; n: number } | null>(null)
+  const [flash, setFlash] = useState<Set<string>>(() => new Set())
+  const [removing, setRemoving] = useState<Set<string>>(() => new Set())
+  const [celebration, setCelebration] = useState(0)
+  // Rows only grow in once the list is on screen (not on first paint or when switching lists).
+  const [liveFor, setLiveFor] = useState<string | null>(null)
+  const [emptyMood] = useState<BuddyMood>(() => (Math.random() < 0.5 ? 'sleepy' : 'waiting'))
+  const [emptyLine] = useState(() => pick(EMPTY_LINES))
+  const [doneLine] = useState(() => pick(DONE_LINES))
+
+  const listId = list?.id
+  const loaded = !!items
+  useEffect(() => {
+    if (!listId || !loaded) return
+    const t = window.setTimeout(() => setLiveFor(listId), 50)
+    return () => window.clearTimeout(t)
+  }, [listId, loaded])
+  const animateIn = liveFor === listId
 
   const catById = useMemo(() => new Map((categories ?? []).map((c) => [c.id, c])), [categories])
   const groups = useMemo(() => groupOpen(items ?? [], categories ?? []), [items, categories])
@@ -50,15 +74,41 @@ export function ListPage() {
     () => new Set((items ?? []).filter((i) => i.checkedAt === null).map((i) => i.nameKey)),
     [items],
   )
+  const openCount = (items?.length ?? 0) - done.length
 
-  const onToggle = useCallback((id: string, checked: boolean) => void setChecked(id, checked), [])
+  // Celebrate when the last open item gets checked.
+  const openRef = useRef(openCount)
+  useEffect(() => {
+    openRef.current = openCount
+  }, [openCount])
+
+  useEffect(() => {
+    if (!celebration) return
+    const t = window.setTimeout(() => setCelebration(0), 2600)
+    return () => window.clearTimeout(t)
+  }, [celebration])
+
+  useEffect(() => {
+    if (!flash.size) return
+    const t = window.setTimeout(() => setFlash(new Set()), 1200)
+    return () => window.clearTimeout(t)
+  }, [flash])
+
+  const onToggle = useCallback((id: string, checked: boolean) => {
+    if (checked && openRef.current === 1) {
+      feedback('celebrate')
+      if (!motionReduced()) setCelebration((c) => c + 1)
+    }
+    void setChecked(id, checked)
+  }, [])
   const onEdit = useCallback((id: string) => setEditId(id), [])
 
   const onAdded = useCallback(
     (results: AddResult[]) => {
+      feedback('add')
+      setFlash(new Set(results.map((r) => r.id)))
       const last = results[results.length - 1]
       if (results.length === 1 && last.kind !== 'added') {
-        setFlash((f) => ({ id: last.id, n: (f?.n ?? 0) + 1 }))
         toast.show(
           last.kind === 'merged'
             ? `„${last.name}“ steht schon drauf – Menge angepasst`
@@ -69,26 +119,65 @@ export function ListPage() {
     [toast],
   )
 
-  useEffect(() => {
-    if (!flash) return
-    const t = window.setTimeout(() => setFlash(null), 1000)
-    return () => window.clearTimeout(t)
-  }, [flash])
+  /** Slide rows out, then run the data change. */
+  const animateOut = useCallback((ids: string[], then: () => Promise<void>) => {
+    const wait = motionReduced() ? 0 : REMOVE_MS
+    setRemoving((s) => new Set([...s, ...ids]))
+    window.setTimeout(() => {
+      void then().finally(() =>
+        setRemoving((s) => {
+          const next = new Set(s)
+          ids.forEach((id) => next.delete(id))
+          return next
+        }),
+      )
+    }, wait)
+  }, [])
+
+  const onDelete = useCallback(
+    (item: Item) => {
+      feedback('delete')
+      animateOut([item.id], async () => {
+        const removed = await toast.guard(() => deleteItem(item.id))
+        if (removed) toast.undo(`„${removed.name}“ gelöscht`, () => void restoreItems([removed]))
+      })
+    },
+    [animateOut, toast],
+  )
 
   if (!list || !items || !categories || !products || !settings) return null
 
   const total = items.length
   const collapsed = settings.checkedCollapsed
 
-  const finish = async () => {
-    const removed = await toast.guard(() => clearChecked(list.id))
-    if (removed?.length) toast.undo(`${removed.length} Artikel entfernt`, () => void restoreItems(removed))
+  const finish = () => {
+    feedback('finish')
+    animateOut(
+      done.map((i) => i.id),
+      async () => {
+        const removed = await toast.guard(() => clearChecked(list.id))
+        if (removed?.length) toast.undo(`${removed.length} Artikel entfernt`, () => void restoreItems(removed))
+      },
+    )
   }
 
   const share = async () => {
     const outcome = await toast.guard(() => shareText(list.name, listToText(list.name, items, categories)))
     if (outcome === 'copied') toast.show('Liste in die Zwischenablage kopiert')
   }
+
+  const row = (i: Item, color?: string) => (
+    <ItemRow
+      key={i.id}
+      item={i}
+      color={color}
+      flash={flash.has(i.id)}
+      animateIn={animateIn}
+      removing={removing.has(i.id)}
+      onToggle={onToggle}
+      onEdit={onEdit}
+    />
+  )
 
   return (
     <div className="page">
@@ -126,47 +215,42 @@ export function ListPage() {
 
       <main className="list-body">
         {total === 0 && (
-          <div className="empty">
-            <div className="empty-mark">
-              <IconBasket />
-            </div>
-            <h2>Die Liste ist leer</h2>
-            <p>Tippe unten, was du brauchst. Du kannst auch mehrere Zeilen auf einmal einfügen.</p>
+          <div className="hero">
+            <Buddy mood={emptyMood} />
+            <h2>{emptyLine[0]}</h2>
+            <p>{emptyLine[1]}</p>
           </div>
         )}
 
         {groups.map(({ category, items: groupItems }) => (
-          <section key={category.id} className="group" aria-label={category.name}>
+          <section
+            key={category.id}
+            className="group"
+            aria-label={category.name}
+            style={{ ['--c' as string]: category.color }}
+          >
             <div className="group-head">
-              <span className="dot" style={{ ['--c' as string]: category.color }} />
+              <span className="dot" />
               {category.name}
               <span className="count">{groupItems.length}</span>
             </div>
-            {groupItems.map((i) => (
-              <ItemRow
-                key={i.id}
-                item={i}
-                color={category.color}
-                flash={flash?.id === i.id}
-                onToggle={onToggle}
-                onEdit={onEdit}
-              />
-            ))}
+            {groupItems.map((i) => row(i, category.color))}
           </section>
         ))}
 
         {total > 0 && groups.length === 0 && (
-          <div className="all-done">
-            <h2>Alles im Korb!</h2>
-            <p>Fertig mit dem Einkauf? Abgehakte Artikel werden entfernt und für Vorschläge gemerkt.</p>
-            <button type="button" className="btn primary" onClick={() => void finish()}>
+          <div className="hero all-done">
+            <Buddy mood="happy" cheer={celebration > 0} />
+            <h2>{doneLine[0]}</h2>
+            <p>{doneLine[1]}</p>
+            <button type="button" className="btn primary" onClick={finish}>
               Einkauf abschließen
             </button>
           </div>
         )}
 
         {done.length > 0 && (
-          <section aria-label="Im Korb">
+          <section className="group done" aria-label="Im Korb">
             <div className="done-head">
               <button
                 type="button"
@@ -178,30 +262,26 @@ export function ListPage() {
                 Im Korb · {done.length}
               </button>
               {groups.length > 0 && (
-                <button type="button" className="btn ghost small" onClick={() => void finish()}>
+                <button type="button" className="btn ghost small" onClick={finish}>
                   Abschließen
                 </button>
               )}
             </div>
-            {!collapsed &&
-              done.map((i) => (
-                <ItemRow
-                  key={i.id}
-                  item={i}
-                  color={catById.get(i.categoryId)?.color}
-                  flash={flash?.id === i.id}
-                  onToggle={onToggle}
-                  onEdit={onEdit}
-                />
-              ))}
+            {!collapsed && done.map((i) => row(i, catById.get(i.categoryId)?.color))}
           </section>
         )}
       </main>
 
       <AddBar listId={list.id} products={products} categories={categories} openKeys={openKeys} onAdded={onAdded} />
 
-      <ItemSheet item={items.find((i) => i.id === editId)} categories={categories} onClose={() => setEditId(null)} />
+      <ItemSheet
+        item={items.find((i) => i.id === editId)}
+        categories={categories}
+        onClose={() => setEditId(null)}
+        onDelete={onDelete}
+      />
       <ListsSheet open={listsOpen} activeId={list.id} onClose={() => setListsOpen(false)} />
+      {celebration > 0 && <Confetti key={celebration} />}
     </div>
   )
 }

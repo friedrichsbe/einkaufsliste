@@ -3,10 +3,11 @@ import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { useSettings } from '../data/hooks'
 import { ensureSeed } from '../data/settings'
 import { ListPage } from '../list/ListPage'
-import { ToastProvider } from '../ui/Toast'
-
 import { ProductsPage } from '../settings/ProductsPage'
 import { SettingsPage } from '../settings/SettingsPage'
+import { ToastProvider } from '../ui/Toast'
+import { maybeSeedDemo } from './demo'
+import { setFeedbackPrefs } from './feedback'
 
 function useTheme(theme: 'system' | 'light' | 'dark') {
   useEffect(() => {
@@ -35,8 +36,18 @@ function Shell() {
   const settings = useSettings()
   useTheme(settings?.theme ?? 'system')
 
+  const reducedMotion = settings?.reducedMotion ?? false
+  const haptics = settings?.haptics ?? true
+  const sounds = settings?.sounds ?? false
   useEffect(() => {
-    void ensureSeed().then(() => setReady(true))
+    setFeedbackPrefs({ reducedMotion, haptics, sounds })
+    document.documentElement.classList.toggle('reduce-motion', reducedMotion)
+  }, [reducedMotion, haptics, sounds])
+
+  useEffect(() => {
+    void ensureSeed()
+      .then(maybeSeedDemo)
+      .then(() => setReady(true))
   }, [])
 
   if (!ready || !settings) return null

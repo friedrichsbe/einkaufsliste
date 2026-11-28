@@ -44,6 +44,10 @@ const settings = z.object({
   theme: z.enum(['system', 'light', 'dark']),
   lastListId: z.string().nullable(),
   checkedCollapsed: z.boolean(),
+  // Added in v0.2: older backups lack them.
+  reducedMotion: z.boolean().default(false),
+  haptics: z.boolean().default(true),
+  sounds: z.boolean().default(false),
 })
 
 export const backupSchema = z.object({

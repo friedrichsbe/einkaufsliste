@@ -39,9 +39,3 @@ export async function saveFile(filename: string, blob: Blob): Promise<boolean> {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
   return true
 }
-
-/** A light tick when an item is checked. Android only (web vibration feels cheap). */
-export function tick() {
-  const n = native()
-  if (n) void n.then((b) => b.isNative() && b.hapticTick())
-}

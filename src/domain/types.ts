@@ -49,4 +49,8 @@ export interface AppSettings {
   theme: Theme
   lastListId: Id | null
   checkedCollapsed: boolean
+  /** "Weniger Animationen" */
+  reducedMotion: boolean
+  haptics: boolean
+  sounds: boolean
 }

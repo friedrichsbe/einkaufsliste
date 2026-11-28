@@ -1,6 +1,7 @@
 import { Capacitor } from '@capacitor/core'
 import { Directory, Filesystem } from '@capacitor/filesystem'
-import { Haptics, ImpactStyle } from '@capacitor/haptics'
+import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics'
+import type { FeedbackKind } from '../app/feedback'
 import { Share } from '@capacitor/share'
 
 /** Runtime gate: a native build opened in a plain browser stays on the web code paths. */
@@ -44,6 +45,25 @@ export async function shareFileNative(filename: string, blob: Blob): Promise<boo
   }
 }
 
-export function hapticTick() {
-  void Haptics.impact({ style: ImpactStyle.Light }).catch(() => {})
+/** Graded haptics: light ticks for small things, notifications for bigger moments. */
+export function haptic(kind: FeedbackKind) {
+  const run = (): Promise<void> => {
+    switch (kind) {
+      case 'check':
+      case 'add':
+        return Haptics.impact({ style: ImpactStyle.Light })
+      case 'uncheck':
+      case 'threshold':
+        return Haptics.selectionChanged()
+      case 'delete':
+        return Haptics.impact({ style: ImpactStyle.Medium })
+      case 'finish':
+        return Haptics.notification({ type: NotificationType.Success })
+      case 'celebrate':
+        return Haptics.notification({ type: NotificationType.Success }).then(() =>
+          new Promise<void>((r) => setTimeout(r, 160)).then(() => Haptics.impact({ style: ImpactStyle.Heavy })),
+        )
+    }
+  }
+  void run().catch(() => {})
 }

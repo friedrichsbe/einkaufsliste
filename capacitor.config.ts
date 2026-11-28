@@ -8,7 +8,7 @@ const config: CapacitorConfig = {
   webDir: 'dist',
   android: {
     // Shown behind the WebView before the first paint (light paper background).
-    backgroundColor: '#F6F5F1',
+    backgroundColor: '#F4F0E6',
   },
   plugins: {
     SystemBars: {
@@ -19,7 +19,7 @@ const config: CapacitorConfig = {
     },
     SplashScreen: {
       launchAutoHide: false,
-      backgroundColor: '#F6F5F1',
+      backgroundColor: '#F4F0E6',
       showSpinner: false,
     },
   },
