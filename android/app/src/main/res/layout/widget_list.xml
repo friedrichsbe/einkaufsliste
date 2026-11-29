@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- List widget (ListWidget.kt): header with list name + open count and a "+" button, rows from ListWidgetService. -->
+<!-- Generated: list widget, size "normal" (docs/DESIGN.md §16). Same ids in all sizes; ListWidget.kt picks one. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -19,6 +19,8 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:minHeight="40dp"
             android:orientation="vertical"
             android:paddingStart="4dp">
 
@@ -42,9 +44,32 @@
         </LinearLayout>
 
         <ImageView
+            android:id="@+id/widget_voice"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/widget_tonal_bg"
+            android:contentDescription="@string/widget_voice"
+            android:padding="9dp"
+            android:src="@drawable/ic_widget_mic"
+            android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/widget_scan"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/widget_tonal_bg"
+            android:contentDescription="@string/widget_scan"
+            android:padding="9dp"
+            android:src="@drawable/ic_widget_scan"
+            android:visibility="gone" />
+
+        <ImageView
             android:id="@+id/widget_add"
             android:layout_width="40dp"
             android:layout_height="40dp"
+            android:layout_marginStart="6dp"
             android:background="@drawable/widget_add_bg"
             android:contentDescription="@string/widget_add"
             android:padding="9dp"
@@ -64,13 +89,46 @@
             android:dividerHeight="0dp"
             android:scrollbars="none" />
 
-        <TextView
+        <!-- Empty: the (static) Korb above the text; the Korb shrinks when the widget is low. -->
+        <LinearLayout
             android:id="@+id/widget_empty"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:gravity="center"
-            android:padding="8dp"
-            android:textColor="@color/widget_muted"
-            android:textSize="14sp" />
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <ImageView
+                    android:id="@+id/widget_empty_korb"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom|center_horizontal"
+                    android:adjustViewBounds="true"
+                    android:importantForAccessibility="no"
+                    android:maxHeight="92dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/widget_korb_sleepy" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/widget_empty_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:paddingStart="8dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="8dp"
+                android:textColor="@color/widget_muted"
+                android:textSize="14sp" />
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="0.35" />
+        </LinearLayout>
     </FrameLayout>
 </LinearLayout>

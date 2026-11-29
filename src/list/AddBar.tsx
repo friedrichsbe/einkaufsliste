@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { FOCUS_ADD_EVENT } from '../app/actions'
+import { FOCUS_ADD_EVENT, START_SCAN_EVENT, START_VOICE_EVENT } from '../app/actions'
 import { feedback } from '../app/feedback'
 import {
   scanAvailable,
@@ -99,14 +99,24 @@ export function AddBar({ listId, products, categories, openKeys, onAdded }: Prop
 
   const refocus = () => input.current?.focus()
 
-  // Widget "+" / launcher shortcut: jump straight into typing.
+  // Widget "+" / launcher shortcut: jump straight into typing. Widget mic / barcode: start listening or scanning.
+  // The handlers read the latest listen/scan through a ref (they close over listId).
+  const starters = useRef({ listen: () => {}, scan: () => {} })
   useEffect(() => {
     const focus = () => {
       input.current?.focus()
       showKeyboard()
     }
+    const voice = () => starters.current.listen()
+    const barcode = () => starters.current.scan()
     window.addEventListener(FOCUS_ADD_EVENT, focus)
-    return () => window.removeEventListener(FOCUS_ADD_EVENT, focus)
+    window.addEventListener(START_VOICE_EVENT, voice)
+    window.addEventListener(START_SCAN_EVENT, barcode)
+    return () => {
+      window.removeEventListener(FOCUS_ADD_EVENT, focus)
+      window.removeEventListener(START_VOICE_EVENT, voice)
+      window.removeEventListener(START_SCAN_EVENT, barcode)
+    }
   }, [])
 
   // Clear the field right away (before the write finishes): fast typists keep typing the next article.
@@ -195,6 +205,14 @@ export function AddBar({ listId, products, categories, openKeys, onAdded }: Prop
       setListening(false)
     }
   }
+
+  useEffect(() => {
+    starters.current = {
+      // From the widget: only start, never stop a session that is already running.
+      listen: () => void (!listening && listen()),
+      scan: () => void scan(),
+    }
+  })
 
   // Leaving the screen mid-sentence: stop the microphone.
   useEffect(() => () => session.current?.cancel(), [])

@@ -2,7 +2,7 @@ import { formatQty } from './parse'
 import { groupOpen } from './share'
 import type { Category, Item, ShoppingList } from './types'
 
-/** Rows shown at most in the list widget (it scrolls, but the payload should stay small). */
+/** Rows per list shown at most in the widgets (they scroll, but the payload should stay small). */
 export const WIDGET_MAX_ITEMS = 60
 
 export interface WidgetItem {
@@ -16,9 +16,7 @@ export interface WidgetItem {
   category: string
 }
 
-/** Payload for the Android list widget (read by KorbStore / ListWidgetService). Bump `v` on breaking changes. */
-export interface WidgetPayload {
-  v: 1
+export interface WidgetList {
   listId: string
   listName: string
   open: number
@@ -26,9 +24,20 @@ export interface WidgetPayload {
   items: WidgetItem[]
 }
 
-export function buildWidgetPayload(list: ShoppingList, items: Item[], categories: Category[]): WidgetPayload {
+/**
+ * Payload for the Android widgets (read by KorbStore / ListWidgetService). All lists, so a widget can be pinned to
+ * one; widgets that follow the app show `currentListId`. Bump `v` on breaking changes (KorbStore still reads v1).
+ */
+export interface WidgetPayload {
+  v: 2
+  currentListId: string
+  lists: WidgetList[]
+}
+
+export function buildWidgetList(list: ShoppingList, items: Item[], categories: Category[]): WidgetList {
   const rows: WidgetItem[] = []
-  for (const { category, items: group } of groupOpen(items, categories)) {
+  const own = items.filter((i) => i.listId === list.id)
+  for (const { category, items: group } of groupOpen(own, categories)) {
     for (const i of group) {
       rows.push({
         id: i.id,
@@ -40,11 +49,26 @@ export function buildWidgetPayload(list: ShoppingList, items: Item[], categories
     }
   }
   return {
-    v: 1,
     listId: list.id,
     listName: list.name,
     open: rows.length,
-    total: items.length,
+    total: own.length,
     items: rows.slice(0, WIDGET_MAX_ITEMS),
+  }
+}
+
+/** `lists` in display order; `currentListId` falls back to the first list. Null when there is no list at all. */
+export function buildWidgetPayload(
+  lists: ShoppingList[],
+  currentListId: string | null | undefined,
+  items: Item[],
+  categories: Category[],
+): WidgetPayload | null {
+  if (!lists.length) return null
+  const current = lists.find((l) => l.id === currentListId) ?? lists[0]
+  return {
+    v: 2,
+    currentListId: current.id,
+    lists: lists.map((l) => buildWidgetList(l, items, categories)),
   }
 }

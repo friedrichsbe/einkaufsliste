@@ -66,7 +66,16 @@ Bis auf das Zuhören reiner Web-Code. Alles respektiert „Weniger Animationen�
 | Name zum Barcode über Open Food Facts (frei, kein Konto, nur beim Scannen online). Vorschlag mit gekürztem Namen, editierbar, dann hinzufügen. |
 | Korb merkt sich Barcode → gewählter Name lokal: ab dem zweiten Scan sofort und offline. Unbekannte Codes einmal selbst benennen. |
 
-## Etappe 7 – Einkaufssumme (v0.8.0)
+## Etappe 7 – Widgets nach Wunsch (v0.8.0)
+
+| Inhalt |
+| --- |
+| Listen-Widget einstellbar (lange drücken → Einstellungen): Größe (Kompakt, Normal, Groß), Kategorien (Überschriften, Nur Farbe, Aus), Schnellzugriff (Tippen, Sprechen, Scannen). |
+| Optional je Widget: feste Liste statt „aktuelle Liste“, durchscheinender Hintergrund. |
+| Leeres Widget zeigt den Korb (statisch: schläft bei leerer Liste, strahlt bei „Alles im Korb!“). |
+| „Korb +“ wird zur Eingabe-Leiste: 1×1 eine Aktion, 2×1 Symbole, ab 3×1 Suchleisten-Optik „Was fehlt?“. Sprechen/Scannen öffnen die App und starten sofort. |
+
+## Etappe 8 – Einkaufssumme (v0.9.0)
 
 Bewusst schlank: kein Bon-Foto, keine Texterkennung.
 
@@ -76,4 +85,4 @@ Bewusst schlank: kein Bon-Foto, keine Texterkennung.
 
 ## Zurückgestellt
 
-Bildschirm anlassen (5), Kategorie-Icons (8), Artikel-Emoji (9), Reihenfolge pro Laden (23), gemeinsame Listen mit Sync (24), Bon-Foto und Bon-Texterkennung.
+Bildschirm anlassen (5), Kategorie-Icons (8), Artikel-Emoji (9), Reihenfolge pro Laden (23), gemeinsame Listen mit Sync (24), Bon-Foto und Bon-Texterkennung, Sprechen direkt im Widget ohne die App zu öffnen.

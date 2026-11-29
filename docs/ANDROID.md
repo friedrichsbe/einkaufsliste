@@ -84,3 +84,16 @@ Dafür fragt Korb beim ersten Mikrofon-Tipp nach `RECORD_AUDIO` (Capacitor-Alias
 ## Barcode (v0.7)
 
 `KorbBridgePlugin.scanBarcode` öffnet den Google Code Scanner (`com.google.android.gms:play-services-code-scanner`, EAN-13/EAN-8/UPC-A/UPC-E, Auto-Zoom) und liefert `{ code }`, bei Abbruch `""`. Der Scanner läuft in Google Play-Diensten mit eigener Kamera-Oberfläche – Korb braucht keine `CAMERA`-Berechtigung. Das Manifest-Meta-Data `com.google.mlkit.vision.DEPENDENCIES = barcode_ui` lässt das Modul schon bei der Installation laden statt beim ersten Scan. Ohne Play-Dienste lehnt der Aufruf ab, die App zeigt die Meldung als Toast.
+
+## Widget-Einstellungen (v0.8)
+
+| Datei | Aufgabe |
+| --- | --- |
+| `WidgetPrefs.kt` | Einstellungen je Widget-ID (SharedPreferences `korb_widgets`): Größe, Kategorien, Aktionen, Liste, Hintergrund. Gelöscht in `onDeleted`. |
+| `WidgetSettingsActivity.kt` | Einstellungsseite für beide Widgets (`android:configure` + `widgetFeatures="reconfigurable\|configuration_optional"`). Vorschau mit den echten Layouts über dem Hintergrundbild (`windowShowWallpaper`). Setzt sofort `RESULT_OK`, damit „Zurück“ beim Platzieren das Widget nicht entfernt. |
+| `QuickAddWidget.kt` | Eingabe-Leiste. Android 12+: drei Layouts nach Breite (`RemoteViews(Map<SizeF, RemoteViews>)`), älter: nach `OPTION_APPWIDGET_MIN_WIDTH`. |
+
+- **Payload v2** (`src/domain/widget.ts`): `{ v: 2, currentListId, lists: [{ listId, listName, open, total, items }] }` – alle Listen, damit ein Widget eine feste Liste zeigen kann. `KorbStore` liest einen alten v1-Payload weiter (als eine Liste).
+- **Layouts je Größe** (`widget_list_{compact,large}.xml` neben `widget_list.xml`, Zeilen ebenso), weil `setViewLayoutHeight` erst ab API 31 geht (minSdk 24).
+- **Start-Aktionen:** `dev.kiste.korb.ADD` / `.VOICE` / `.SCAN` mit optionaler `listId` → `{ type: 'add', mode: 'text' | 'voice' | 'scan', listId }`. Die App wechselt ggf. die Liste und schickt `korb:focus-add`, `korb:start-voice` oder `korb:start-scan` an die Eingabeleiste. PendingIntents haben pro Widget eigene Request-Codes, sonst überschreiben sich die Listen-IDs.
+- **Korb-Bild:** `widget_korb_{sleepy,happy,waiting}.xml` sind Vektor-Nachbauten von `src/ui/Buddy.tsx`, Farben aus `values(-night)/widget.xml`.

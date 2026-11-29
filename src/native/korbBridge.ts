@@ -16,14 +16,13 @@ interface KorbBridgePlugin {
 const KorbBridge = registerPlugin<KorbBridgePlugin>('KorbBridge')
 
 async function currentPayload(): Promise<WidgetPayload | null> {
-  const { lastListId } = await getSettings()
-  const list = (lastListId && (await db.lists.get(lastListId))) || (await db.lists.orderBy('position').first())
-  if (!list) return null
-  const [items, categories] = await Promise.all([
-    db.items.where({ listId: list.id }).toArray(),
+  const [{ lastListId }, lists, items, categories] = await Promise.all([
+    getSettings(),
+    db.lists.orderBy('position').toArray(),
+    db.items.toArray(),
     db.categories.toArray(),
   ])
-  return buildWidgetPayload(list, items, categories)
+  return buildWidgetPayload(lists, lastListId, items, categories)
 }
 
 let lastPayload: string | undefined

@@ -58,13 +58,30 @@ describe('widget payload', () => {
     const listId = (await getSettings()).lastListId!
     const [, milk] = await addText(listId, 'Spülmittel\n2 Milch\nBananen')
     await setChecked(milk.id, true)
-    const list = (await db.lists.get(listId))!
-    const p = buildWidgetPayload(list, await db.items.toArray(), await db.categories.toArray())
-    expect(p).toMatchObject({ v: 1, listId, open: 2, total: 3 })
-    expect(p.items.map((i) => [i.name, i.category])).toEqual([
+    const lists = await db.lists.orderBy('position').toArray()
+    const p = buildWidgetPayload(lists, listId, await db.items.toArray(), await db.categories.toArray())!
+    expect(p).toMatchObject({ v: 2, currentListId: listId })
+    const mine = p.lists.find((l) => l.listId === listId)!
+    expect(mine).toMatchObject({ open: 2, total: 3 })
+    expect(mine.items.map((i) => [i.name, i.category])).toEqual([
       ['Bananen', 'Obst & Gemüse'],
       ['Spülmittel', 'Haushalt'],
     ])
-    expect(p.items[0].color).toMatch(/^#[0-9A-F]{6}$/i)
+    expect(mine.items[0].color).toMatch(/^#[0-9A-F]{6}$/i)
+  })
+
+  it('carries every list, so a widget can be pinned to one, and falls back to the first list', async () => {
+    await ensureSeed()
+    const listId = (await getSettings()).lastListId!
+    await addText(listId, 'Milch')
+    const second = { id: 'drogerie', name: 'Drogerie', position: 5, createdAt: 1, updatedAt: 1 }
+    await db.lists.add(second)
+    await addText(second.id, 'Zahnpasta\nShampoo')
+    const lists = await db.lists.orderBy('position').toArray()
+    const p = buildWidgetPayload(lists, 'gone', await db.items.toArray(), await db.categories.toArray())!
+    expect(p.currentListId).toBe(lists[0].id)
+    expect(p.lists.find((l) => l.listId === 'drogerie')).toMatchObject({ listName: 'Drogerie', open: 2, total: 2 })
+    expect(p.lists.find((l) => l.listId === listId)?.items.map((i) => i.name)).toEqual(['Milch'])
+    expect(buildWidgetPayload([], null, [], [])).toBeNull()
   })
 })

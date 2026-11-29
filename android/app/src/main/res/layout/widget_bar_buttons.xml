@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Input bar, about 2x1: the chosen actions as round buttons in a pill (QuickAddWidget.kt). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/bar_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bar_bg"
+    android:gravity="center"
+    android:orientation="horizontal"
+    android:paddingStart="6dp"
+    android:paddingEnd="6dp">
+
+    <ImageView
+        android:id="@+id/bar_voice"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginStart="3dp"
+        android:layout_marginEnd="3dp"
+        android:background="@drawable/widget_tonal_bg"
+        android:contentDescription="@string/widget_voice"
+        android:padding="9dp"
+        android:src="@drawable/ic_widget_mic" />
+
+    <ImageView
+        android:id="@+id/bar_scan"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginStart="3dp"
+        android:layout_marginEnd="3dp"
+        android:background="@drawable/widget_tonal_bg"
+        android:contentDescription="@string/widget_scan"
+        android:padding="9dp"
+        android:src="@drawable/ic_widget_scan" />
+
+    <ImageView
+        android:id="@+id/bar_add"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginStart="3dp"
+        android:layout_marginEnd="3dp"
+        android:background="@drawable/widget_add_bg"
+        android:contentDescription="@string/widget_add"
+        android:padding="9dp"
+        android:src="@drawable/ic_widget_add" />
+</LinearLayout>

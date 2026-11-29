@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Input bar, 1x1: an accent square with the first chosen action (QuickAddWidget.kt).
+     android:tint, not app:tint: widgets inflate plain ImageViews (RemoteViews), AppCompat attributes do nothing. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="UseAppTint,ContentDescription,HardcodedText"
     android:id="@+id/quick_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -7,9 +11,11 @@
     android:contentDescription="@string/widget_add">
 
     <ImageView
+        android:id="@+id/quick_icon"
         android:layout_width="34dp"
         android:layout_height="34dp"
         android:layout_gravity="center"
         android:importantForAccessibility="no"
-        android:src="@drawable/ic_widget_add" />
+        android:src="@drawable/ic_widget_add"
+        android:tint="@color/widget_on_accent" />
 </FrameLayout>

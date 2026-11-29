@@ -33,6 +33,8 @@
             <!-- Widget "+" and launcher shortcuts. -->
             <intent-filter>
                 <action android:name="dev.kiste.korb.ADD" />
+                <action android:name="dev.kiste.korb.VOICE" />
+                <action android:name="dev.kiste.korb.SCAN" />
                 <action android:name="dev.kiste.korb.OPEN_LIST" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
@@ -71,6 +73,19 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/quick_add_widget_info" />
         </receiver>
+
+        <!-- Widget settings (both widgets): opened by the launcher, hence exported. -->
+        <activity
+            android:name=".WidgetSettingsActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/ws_title_list"
+            android:taskAffinity="dev.kiste.korb.widgetsettings"
+            android:theme="@style/WidgetSettingsTheme">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
 
         <service
             android:name=".ListWidgetService"

@@ -1,67 +1,85 @@
 package dev.kiste.korb
 
+import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.view.View
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
+import androidx.core.content.ContextCompat
+import org.json.JSONObject
 
-/** Rows of the list widget, read from the KorbStore payload on every data change. */
+/** Rows of one list widget, read from the KorbStore payload and the widget's settings on every data change. */
 class ListWidgetService : RemoteViewsService() {
-    override fun onGetViewFactory(intent: Intent): RemoteViewsFactory = Factory(applicationContext)
+    override fun onGetViewFactory(intent: Intent): RemoteViewsFactory = Factory(
+        applicationContext,
+        intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID),
+    )
 
-    private data class Row(val id: String, val name: String, val qty: String, val color: Int, val header: String?)
+    data class Row(val id: String, val name: String, val qty: String, val color: Int, val header: String?)
 
-    private class Factory(private val context: Context) : RemoteViewsFactory {
+    companion object {
+        /** Rows of a payload list: the aisle name sits on the first item of each aisle. Also used by the preview. */
+        fun rows(list: JSONObject?): List<Row> {
+            val items = list?.optJSONArray("items") ?: return emptyList()
+            val out = ArrayList<Row>()
+            var lastCategory: String? = null
+            for (i in 0 until items.length()) {
+                val o = items.getJSONObject(i)
+                val category = o.optString("category")
+                val color = try {
+                    Color.parseColor(o.optString("color", "#9AA0A0"))
+                } catch (e: Exception) {
+                    Color.GRAY
+                }
+                out.add(
+                    Row(
+                        id = o.optString("id"),
+                        name = o.optString("name"),
+                        qty = o.optString("qty"),
+                        color = color,
+                        header = if (category != lastCategory) category else null,
+                    ),
+                )
+                lastCategory = category
+            }
+            return out
+        }
+
+        /** Check circle colour and aisle header per category mode. */
+        fun ringColor(context: Context, row: Row, mode: CategoryMode): Int =
+            if (mode == CategoryMode.OFF) ContextCompat.getColor(context, R.color.widget_muted) else row.color
+
+        fun showsHeader(row: Row, mode: CategoryMode) = mode == CategoryMode.HEADERS && !row.header.isNullOrEmpty()
+    }
+
+    private class Factory(private val context: Context, private val widgetId: Int) : RemoteViewsFactory {
         private var rows: List<Row> = emptyList()
+        private var config = WidgetPrefs.LIST_DEFAULT
 
         override fun onCreate() {}
         override fun onDestroy() {}
 
         override fun onDataSetChanged() {
-            val items = KorbStore.payload(context)?.optJSONArray("items")
-            val out = ArrayList<Row>()
-            var lastCategory: String? = null
-            if (items != null) {
-                for (i in 0 until items.length()) {
-                    val o = items.getJSONObject(i)
-                    val category = o.optString("category")
-                    val color = try {
-                        Color.parseColor(o.optString("color", "#9AA0A0"))
-                    } catch (e: Exception) {
-                        Color.GRAY
-                    }
-                    out.add(
-                        Row(
-                            id = o.optString("id"),
-                            name = o.optString("name"),
-                            qty = o.optString("qty"),
-                            color = color,
-                            // The aisle name above the first item of each aisle.
-                            header = if (category != lastCategory) category else null,
-                        ),
-                    )
-                    lastCategory = category
-                }
-            }
-            rows = out
+            config = WidgetPrefs.load(context, widgetId, WidgetPrefs.LIST_DEFAULT)
+            rows = rows(KorbStore.listFor(context, config.listId))
         }
 
         override fun getCount() = rows.size
 
         override fun getViewAt(position: Int): RemoteViews {
             val row = rows.getOrNull(position) ?: return loadingView()
-            val v = RemoteViews(context.packageName, R.layout.widget_list_row)
-            if (row.header.isNullOrEmpty()) {
-                v.setViewVisibility(R.id.row_header, View.GONE)
-            } else {
+            val v = RemoteViews(context.packageName, config.size.row)
+            if (showsHeader(row, config.categories)) {
                 v.setViewVisibility(R.id.row_header, View.VISIBLE)
-                v.setTextViewText(R.id.row_header, row.header.uppercase())
+                v.setTextViewText(R.id.row_header, row.header!!.uppercase())
                 v.setTextColor(R.id.row_header, row.color)
+            } else {
+                v.setViewVisibility(R.id.row_header, View.GONE)
             }
             v.setTextViewText(R.id.row_name, row.name)
-            v.setInt(R.id.row_check, "setColorFilter", row.color)
+            v.setInt(R.id.row_check, "setColorFilter", ringColor(context, row, config.categories))
             if (row.qty.isEmpty()) {
                 v.setViewVisibility(R.id.row_qty, View.GONE)
             } else {
@@ -73,8 +91,10 @@ class ListWidgetService : RemoteViewsService() {
         }
 
         override fun getLoadingView(): RemoteViews = loadingView()
-        private fun loadingView() = RemoteViews(context.packageName, R.layout.widget_list_row)
-        override fun getViewTypeCount() = 1
+        private fun loadingView() = RemoteViews(context.packageName, config.size.row)
+
+        // One type per size: a size change must not reuse a row of the old size.
+        override fun getViewTypeCount() = WidgetSize.entries.size
         override fun getItemId(position: Int) = rows.getOrNull(position)?.id?.hashCode()?.toLong() ?: position.toLong()
         override fun hasStableIds() = true
     }

@@ -1,13 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Input bar: horizontally resizable from 1x1 (accent square) to a full-width bar; QuickAddWidget picks the look.
+     A "Korb +" placed before v0.8 keeps its 1x1 size and stays a green "+". -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="dev.kiste.korb.WidgetSettingsActivity"
     android:description="@string/widget_quick_description"
     android:initialLayout="@layout/widget_quick_add"
     android:minWidth="40dp"
     android:minHeight="40dp"
+    android:minResizeWidth="40dp"
+    android:minResizeHeight="40dp"
     android:previewImage="@mipmap/ic_launcher"
-    android:previewLayout="@layout/widget_quick_add"
-    android:resizeMode="none"
-    android:targetCellWidth="1"
+    android:previewLayout="@layout/widget_bar_full"
+    android:resizeMode="horizontal"
+    android:targetCellWidth="3"
     android:targetCellHeight="1"
     android:updatePeriodMillis="0"
-    android:widgetCategory="home_screen" />
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable|configuration_optional" />

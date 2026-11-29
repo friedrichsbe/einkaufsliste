@@ -213,3 +213,25 @@ Leert sich eine Kategorie, klappt die ganze Karte weich zu (`.group-wrap`, CSS `
 - **Bekannter Code:** Hat der Nutzer den Code schon einmal benannt, landet der Artikel sofort auf der Liste – Toast „Gescannt: Milch“ mit Rückgängig, kein Sheet.
 - **Neuer Code:** „Suche Produkt …“ mit Spinner, dann oben klein Code und „Produktname · Marke · Menge“ aus Open Food Facts (danach Open Beauty/Products Facts). Darunter „Auf die Liste als“ mit vorausgefülltem Namen und der erkannten Kategorie rechts im Feld, darunter bis zu drei Vorschlags-Chips: Katalogname („Milch“), Produktname ohne Marke und Packungsgröße, Gattungsname. Der Name ist frei änderbar, auch mit Menge („2 Milch“). „Hinzufügen“ merkt sich Code → Name (Tabelle `barcodes`, im Backup enthalten).
 - **Unbekannt/offline:** Hinweis „Wie heißt das? Korb merkt es sich“ und leeres Namensfeld. Ins Netz geht nur der Barcode.
+
+## 16. v0.8 – Widgets nach Wunsch
+
+- **Einstellen statt Varianten:** Beide Widgets haben eine Einstellungsseite (Android 12+: lange drücken → „Einstellungen“; ältere Android-Versionen fragen beim Platzieren). Beim Platzieren kommt keine Abfrage; ohne Einstellungen sieht alles aus wie in v0.7.
+- **Einstellungsseite:** Oben die Live-Vorschau mit den echten Artikeln auf dem eigenen Hintergrundbild, darunter eine Karte in `--surface` mit Segment-Schaltern und Chips in Korb-Grün. Jede Änderung gilt sofort, auch für das Widget auf dem Homescreen. „Fertig“ schließt.
+- **Größe** (ein Paket, damit es immer stimmig bleibt):
+
+| | Kompakt | Normal | Groß |
+| --- | --- | --- | --- |
+| Zeilenhöhe | 32 dp | 42 dp | 50 dp |
+| Artikel | 14 sp | 16 sp | 18 sp |
+| Abhak-Kreis | 17 dp | 22 dp | 24 dp |
+| Kopfzeile | einzeilig „Liste · 6“, 15 sp | Titel 17 sp + „n offen“ | Titel 19 sp + „n offen“ |
+| Buttons | 32 dp | 40 dp | 44 dp |
+
+- **Kategorien:** Überschriften (wie bisher) · Nur Farbe (keine Überschriften, Kreis in Gangfarbe, Reihenfolge bleibt) · Aus (neutrale Kreise).
+- **Schnellzugriff:** Tippen (+), Sprechen (Mikrofon), Scannen (Strichcode), beliebig kombinierbar, auch keiner. „+“ ist gefüllt in Akzentfarbe, die anderen tonal (Pill-Farbe, grünes Symbol). Reihenfolge Sprechen, Scannen, +; der gefüllte Button sitzt außen.
+- **Liste:** „Aktuelle Liste“ (folgt der App) oder eine feste Liste. Gibt es die feste Liste nicht mehr, zeigt das Widget die aktuelle.
+- **Hintergrund:** Deckend oder Durchscheinend (Karte mit ca. 72 % Deckkraft, Text unverändert).
+- **Leerer Zustand:** Korb über dem Text, statisch (das Widget zeichnet nur bei Änderungen neu, kostet also keinen Akku). Leere Liste: schlafender Korb, „Die Liste ist leer“. Alles abgehakt: strahlender, voller Korb, „Alles im Korb!“. Noch keine Daten: wacher Korb. Der Korb schrumpft, wenn das Widget niedrig ist.
+- **Eingabe-Leiste** (ersetzt „Korb +“, horizontal skalierbar, neu platziert 3×1): 1×1 = Quadrat in Akzentfarbe mit der ersten gewählten Aktion; 2×1 = Pill mit den gewählten Aktionen als runde Buttons; ab 3×1 = Pill mit Korb-Symbol und „Was fehlt?“ (antippen = Tippen), rechts Sprechen und Scannen. Einstellungen: Schnellzugriff, Liste (wohin hinzugefügt wird), Hintergrund. Ein schon platziertes „Korb +“ bleibt ein grünes „+“.
+- **Sprechen/Scannen aus dem Widget:** Die App öffnet sich auf der Liste und startet sofort die Sprach-Blase mit dem Korb bzw. den Google-Scanner.

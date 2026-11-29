@@ -2,19 +2,32 @@
 <resources>
     <!-- Widget palette (src/index.css, light). values-night/widget.xml holds the dark one. -->
     <color name="widget_bg">#FFFDF8</color>
+    <color name="widget_bg_translucent">#B8FFFDF8</color>
     <color name="widget_text">#22231C</color>
     <color name="widget_muted">#6B6C5F</color>
     <color name="widget_pill">#EFE9DC</color>
     <color name="widget_accent">#237A4B</color>
     <color name="widget_on_accent">#FFFFFF</color>
+    <color name="widget_accent_soft">#DCEEDF</color>
+    <color name="widget_line">#E4DED0</color>
+    <!-- The Korb (src/ui/Buddy.tsx tokens). -->
+    <color name="korb_basket">#D4A462</color>
+    <color name="korb_basket_dark">#A97A3C</color>
+    <color name="korb_basket_light">#ECC98F</color>
+    <color name="korb_leaf">#7FBF5C</color>
+    <color name="korb_cheek">#F2A08A</color>
+    <color name="korb_ink">#3B3328</color>
 
     <string name="widget_list_name">Einkaufsliste</string>
-    <string name="widget_list_description">Offene Artikel deiner aktuellen Liste, zum Abhaken</string>
-    <string name="widget_quick_name">Korb +</string>
-    <string name="widget_quick_description">Artikel schnell hinzufügen</string>
+    <string name="widget_list_description">Offene Artikel deiner Liste, zum Abhaken. Größe und Knöpfe einstellbar.</string>
+    <string name="widget_quick_name">Korb Eingabe</string>
+    <string name="widget_quick_description">Tippen, Sprechen oder Scannen mit einem Tipp</string>
     <string name="widget_add">Artikel hinzufügen</string>
+    <string name="widget_voice">Artikel sprechen</string>
+    <string name="widget_scan">Barcode scannen</string>
+    <string name="widget_bar_hint">Was fehlt?</string>
     <string name="widget_list_no_data">Öffne Korb einmal, dann erscheint hier deine Liste.</string>
-    <string name="widget_list_empty">Die Liste ist leer. Tippe auf +</string>
+    <string name="widget_list_empty">Die Liste ist leer.</string>
     <string name="widget_list_all_done">Alles im Korb!</string>
     <string name="shortcut_add">Hinzufügen</string>
     <string name="shortcut_add_long">Artikel hinzufügen</string>
@@ -22,4 +35,28 @@
         <item quantity="one">%d offen</item>
         <item quantity="other">%d offen</item>
     </plurals>
+
+    <!-- Widget settings (WidgetSettingsActivity). -->
+    <string name="ws_title_list">Einkaufsliste einrichten</string>
+    <string name="ws_title_bar">Eingabe-Leiste einrichten</string>
+    <string name="ws_size">Größe</string>
+    <string name="ws_size_compact">Kompakt</string>
+    <string name="ws_size_normal">Normal</string>
+    <string name="ws_size_large">Groß</string>
+    <string name="ws_categories">Kategorien</string>
+    <string name="ws_cat_headers">Überschriften</string>
+    <string name="ws_cat_color">Nur Farbe</string>
+    <string name="ws_cat_off">Aus</string>
+    <string name="ws_actions">Schnellzugriff</string>
+    <string name="ws_action_text">Tippen</string>
+    <string name="ws_action_voice">Sprechen</string>
+    <string name="ws_action_scan">Scannen</string>
+    <string name="ws_list">Liste</string>
+    <string name="ws_list_current">Aktuelle Liste</string>
+    <string name="ws_background">Hintergrund</string>
+    <string name="ws_bg_solid">Deckend</string>
+    <string name="ws_bg_translucent">Durchscheinend</string>
+    <string name="ws_done">Fertig</string>
+    <string name="ws_bar_needs_one">Mindestens eine Eingabe bleibt an.</string>
+    <string name="ws_sample_list">Wocheneinkauf</string>
 </resources>

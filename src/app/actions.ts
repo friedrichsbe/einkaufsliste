@@ -3,7 +3,13 @@
  * The native layer (src/native/korbBridge.ts) dispatches; the app shell handles them. An action that arrives before
  * the shell listens (cold start) waits in `queued`.
  */
-export type AppAction = { type: 'add' } | { type: 'list'; listId: string | null } | { type: 'share'; text: string }
+/** How an add from a widget starts: keyboard, microphone or barcode scanner. */
+export type AddMode = 'text' | 'voice' | 'scan'
+
+export type AppAction =
+  | { type: 'add'; mode?: AddMode; listId?: string | null }
+  | { type: 'list'; listId: string | null }
+  | { type: 'share'; text: string }
 
 type Handler = (a: AppAction) => void
 
@@ -25,5 +31,13 @@ export function onAppAction(h: Handler): () => void {
   }
 }
 
-/** The add bar listens for this to grab focus (and the keyboard). */
+/** The add bar listens for these: grab focus (and the keyboard), start the microphone, start the scanner. */
 export const FOCUS_ADD_EVENT = 'korb:focus-add'
+export const START_VOICE_EVENT = 'korb:start-voice'
+export const START_SCAN_EVENT = 'korb:start-scan'
+
+export const ADD_EVENTS: Record<AddMode, string> = {
+  text: FOCUS_ADD_EVENT,
+  voice: START_VOICE_EVENT,
+  scan: START_SCAN_EVENT,
+}

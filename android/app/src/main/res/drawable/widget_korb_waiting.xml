@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from src/ui/Buddy.tsx (waiting) for the empty list widget. Static on purpose: no battery cost. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="140dp"
+    android:viewportWidth="160"
+    android:viewportHeight="140">
+    <path android:pathData="M32,131a48,5 0 1,0 96,0a48,5 0 1,0 -96,0z" android:fillColor="@color/korb_ink" android:fillAlpha="0.08" />
+    <path android:pathData="M38,62C38,16 122,16 122,62" android:strokeColor="@color/korb_basket_dark" android:strokeWidth="7" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M80,23c5,-9 16,-11 21,-9c-2,8 -12,13 -21,9z" android:fillColor="@color/korb_leaf" />
+    <path android:pathData="M80,23c6,-3 11,-5 17,-7" android:strokeColor="@color/korb_basket_dark" android:strokeWidth="1.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeAlpha="0.5" />
+    <path android:pathData="M24,60h112a6,6 0 0 1 5.8,7.5l-12.6,48.5a10,10 0 0 1 -9.7,7.5H41.5a10,10 0 0 1 -9.7,-7.5L19.2,67.5A6,6 0 0 1 24,60z" android:fillColor="@color/korb_basket" />
+    <group>
+        <clip-path android:pathData="M24,60h112a6,6 0 0 1 5.8,7.5l-12.6,48.5a10,10 0 0 1 -9.7,7.5H41.5a10,10 0 0 1 -9.7,-7.5L19.2,67.5A6,6 0 0 1 24,60z" />
+        <path android:pathData="M16,80h128M16,102h128" android:strokeColor="@color/korb_basket_dark" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeAlpha="0.35" />
+        <path android:pathData="M44,62v66M62,62v66M80,62v66M98,62v66M116,62v66" android:strokeColor="@color/korb_basket_light" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeAlpha="0.35" />
+    </group>
+    <path android:pathData="M24.5,54h111a6.5,6.5 0 0 1 6.5,6.5v0a6.5,6.5 0 0 1 -6.5,6.5h-111a6.5,6.5 0 0 1 -6.5,-6.5v0a6.5,6.5 0 0 1 6.5,-6.5z" android:fillColor="@color/korb_basket_light" />
+    <path android:pathData="M26,60.5h5M36,60.5h5M46,60.5h5M56,60.5h5M66,60.5h5M76,60.5h5M86,60.5h5M96,60.5h5M106,60.5h5M116,60.5h5M126,60.5h5" android:strokeColor="@color/korb_basket_dark" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeAlpha="0.4" />
+    <path android:pathData="M60.4,90a3.6,4.6 0 1,0 7.2,0a3.6,4.6 0 1,0 -7.2,0zM92.4,90a3.6,4.6 0 1,0 7.2,0a3.6,4.6 0 1,0 -7.2,0z" android:fillColor="@color/korb_ink" />
+    <path android:pathData="M64,88.4a1.3,1.3 0 1,0 2.6,0a1.3,1.3 0 1,0 -2.6,0zM96,88.4a1.3,1.3 0 1,0 2.6,0a1.3,1.3 0 1,0 -2.6,0z" android:fillColor="#FFFFFF" />
+    <path android:pathData="M74,100q6,5 12,0" android:strokeColor="@color/korb_ink" android:strokeWidth="2.6" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M47,99a6,3.4 0 1,0 12,0a6,3.4 0 1,0 -12,0zM101,99a6,3.4 0 1,0 12,0a6,3.4 0 1,0 -12,0z" android:fillColor="@color/korb_cheek" android:fillAlpha="0.55" />
+</vector>

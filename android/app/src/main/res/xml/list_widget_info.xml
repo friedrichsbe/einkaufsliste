@@ -1,16 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 4x3 by default, resizable. Content changes come from the app (no periodic updates needed). -->
+<!-- 3x3 by default, resizable. Content changes come from the app (no periodic updates needed).
+     Settings: WidgetSettingsActivity, optional when placing, reachable later via long-press (Android 12+). -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="dev.kiste.korb.WidgetSettingsActivity"
     android:description="@string/widget_list_description"
     android:initialLayout="@layout/widget_list"
     android:minWidth="180dp"
     android:minHeight="110dp"
     android:minResizeWidth="140dp"
-    android:minResizeHeight="110dp"
+    android:minResizeHeight="90dp"
     android:previewImage="@mipmap/ic_launcher"
-    android:previewLayout="@layout/widget_list"
+    android:previewLayout="@layout/widget_list_preview"
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="3"
     android:targetCellHeight="3"
     android:updatePeriodMillis="0"
-    android:widgetCategory="home_screen" />
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable|configuration_optional" />

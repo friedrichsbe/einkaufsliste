@@ -4,7 +4,7 @@ import { useSettings } from '../data/hooks'
 import { ensureSeed, updateSettings } from '../data/settings'
 import { db } from '../data/db'
 import { ImportSheet } from '../list/ImportSheet'
-import { FOCUS_ADD_EVENT, onAppAction } from './actions'
+import { ADD_EVENTS, onAppAction } from './actions'
 import { ListPage } from '../list/ListPage'
 import { ProductsPage } from '../settings/ProductsPage'
 import { HistoryPage } from '../settings/HistoryPage'
@@ -46,8 +46,14 @@ function useAppActions(ready: boolean, onShare: (text: string) => void) {
       if (a.type !== 'share') document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((d) => d.close())
       navigate('/')
       if (a.type === 'add') {
-        // Let the list screen mount (coming from settings) before focusing its add field.
-        window.setTimeout(() => window.dispatchEvent(new Event(FOCUS_ADD_EVENT)), 120)
+        // A widget pinned to a list adds there: switch first, then let the list screen mount (coming from settings
+        // or another list) before the add bar focuses, listens or scans.
+        const event = ADD_EVENTS[a.mode ?? 'text']
+        const id = a.listId
+        void (async () => {
+          if (id && (await db.lists.get(id))) await updateSettings({ lastListId: id })
+          window.setTimeout(() => window.dispatchEvent(new Event(event)), 160)
+        })()
       } else if (a.type === 'list') {
         const id = a.listId
         if (id) void db.lists.get(id).then((l) => l && updateSettings({ lastListId: id }))

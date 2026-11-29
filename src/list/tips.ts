@@ -75,6 +75,16 @@ export const TIPS: Tip[] = [
     nativeOnly: true,
   },
   {
+    id: 'widget-settings',
+    text: 'Lange aufs Widget drücken → Einstellungen: kompakter, größer, mit Mikrofon oder Scanner.',
+    nativeOnly: true,
+  },
+  {
+    id: 'widget-bar',
+    text: 'Das Widget „Korb Eingabe“ wird breiter gezogen zur Leiste: tippen, sprechen oder scannen.',
+    nativeOnly: true,
+  },
+  {
     id: 'shortcuts',
     text: 'Lange auf das Korb-Icon drücken: direkt hinzufügen oder eine Liste öffnen.',
     nativeOnly: true,

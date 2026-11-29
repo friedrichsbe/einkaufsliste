@@ -1,9 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="widget_bg">#1A1B16</color>
+    <color name="widget_bg_translucent">#B81A1B16</color>
     <color name="widget_text">#ECEBE2</color>
     <color name="widget_muted">#97978A</color>
-    <color name="widget_pill">#23251E</color>
+    <color name="widget_pill">#2A2C24</color>
     <color name="widget_accent">#4CC38A</color>
     <color name="widget_on_accent">#04271A</color>
+    <color name="widget_accent_soft">#1F3A2B</color>
+    <color name="widget_line">#33352C</color>
+    <color name="korb_basket">#C4955A</color>
+    <color name="korb_basket_dark">#94693A</color>
+    <color name="korb_basket_light">#DCB87E</color>
+    <color name="korb_leaf">#79B85A</color>
+    <color name="korb_cheek">#D98A76</color>
+    <color name="korb_ink">#2A241B</color>
 </resources>
