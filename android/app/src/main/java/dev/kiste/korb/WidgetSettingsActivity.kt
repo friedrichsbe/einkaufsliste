@@ -212,23 +212,39 @@ class WidgetSettingsActivity : AppCompatActivity() {
     private fun renderPreview() {
         preview.removeAllViews()
         if (isBar) renderBarPreview() else renderListPreview()
+        inert(preview)
+    }
+
+    /** The preview is only a picture: no taps (the bar's real PendingIntents would open the app). */
+    private fun inert(v: View) {
+        // AdapterViews refuse setOnClickListener; the list rows have no handlers anyway, so just switch it off.
+        if (v is android.widget.AdapterView<*>) {
+            v.isEnabled = false
+        } else {
+            v.setOnClickListener(null)
+            v.isClickable = false
+            v.isLongClickable = false
+        }
+        if (v is ViewGroup) for (i in 0 until v.childCount) inert(v.getChildAt(i))
     }
 
     /** The three shapes of the input bar, built by the widget itself and applied here. */
     private fun renderBarPreview() {
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        // Applied with the application context: this activity's AppCompat inflater would swap in AppCompat views,
+        // which RemoteViews refuses ("can't use method with RemoteViews").
         fun shape(s: QuickAddWidget.Shape): View =
-            QuickAddWidget.build(this, widgetId, config, s).apply(this, box)
-        box.addView(shape(QuickAddWidget.Shape.FULL), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(60)))
+            QuickAddWidget.build(this, widgetId, config, s).apply(applicationContext, box)
+        box.addView(shape(QuickAddWidget.Shape.FULL), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(64)))
         val small = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_HORIZONTAL
         }
-        small.addView(shape(QuickAddWidget.Shape.ICON), LinearLayout.LayoutParams(dp(60), dp(60)))
-        small.addView(shape(QuickAddWidget.Shape.BUTTONS), LinearLayout.LayoutParams(dp(160), dp(60)).apply {
+        small.addView(shape(QuickAddWidget.Shape.ICON), LinearLayout.LayoutParams(dp(64), dp(64)))
+        small.addView(shape(QuickAddWidget.Shape.BUTTONS), LinearLayout.LayoutParams(dp(190), dp(64)).apply {
             marginStart = dp(16)
         })
-        box.addView(small, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(60)).apply {
+        box.addView(small, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(64)).apply {
             topMargin = dp(16)
         })
         preview.addView(box)

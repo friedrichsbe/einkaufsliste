@@ -1,59 +1,66 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Input bar, 3x1 and wider: a search-bar pill "Was fehlt?" (tap = type), mic and barcode on the right. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/bar_root"
+<!-- Input bar, 3x1 and wider: search-bar pill "Was fehlt?" (tap = type), mic and barcode on the right.
+     The pill has a fixed height and sits centred in the cell (a tall cell must not stretch it): 44dp buttons with
+     8dp around them on every side. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/widget_bar_bg"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:paddingStart="6dp"
-    android:paddingEnd="6dp">
+    android:layout_height="match_parent">
 
     <LinearLayout
-        android:id="@+id/bar_add"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:contentDescription="@string/widget_add"
+        android:id="@+id/bar_root"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:layout_gravity="center_vertical"
+        android:background="@drawable/widget_bar_bg"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="10dp">
+        android:padding="8dp">
+
+        <LinearLayout
+            android:id="@+id/bar_add"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:contentDescription="@string/widget_add"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="10dp">
+
+            <ImageView
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_widget_basket" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/widget_bar_hint"
+                android:textColor="@color/widget_hint"
+                android:textSize="17sp" />
+        </LinearLayout>
 
         <ImageView
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_widget_basket" />
+            android:id="@+id/bar_voice"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/widget_tonal_bg"
+            android:contentDescription="@string/widget_voice"
+            android:padding="11dp"
+            android:src="@drawable/ic_widget_mic" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="@string/widget_bar_hint"
-            android:textColor="@color/widget_muted"
-            android:textSize="16sp" />
+        <ImageView
+            android:id="@+id/bar_scan"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/widget_tonal_bg"
+            android:contentDescription="@string/widget_scan"
+            android:padding="11dp"
+            android:src="@drawable/ic_widget_scan" />
     </LinearLayout>
-
-    <ImageView
-        android:id="@+id/bar_voice"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_marginStart="6dp"
-        android:background="@drawable/widget_tonal_bg"
-        android:contentDescription="@string/widget_voice"
-        android:padding="9dp"
-        android:src="@drawable/ic_widget_mic" />
-
-    <ImageView
-        android:id="@+id/bar_scan"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_marginStart="6dp"
-        android:background="@drawable/widget_tonal_bg"
-        android:contentDescription="@string/widget_scan"
-        android:padding="9dp"
-        android:src="@drawable/ic_widget_scan" />
-</LinearLayout>
+</FrameLayout>

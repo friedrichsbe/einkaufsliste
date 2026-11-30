@@ -217,7 +217,7 @@ Leert sich eine Kategorie, klappt die ganze Karte weich zu (`.group-wrap`, CSS `
 ## 16. v0.8 – Widgets nach Wunsch
 
 - **Einstellen statt Varianten:** Beide Widgets haben eine Einstellungsseite (Android 12+: lange drücken → „Einstellungen“; ältere Android-Versionen fragen beim Platzieren). Beim Platzieren kommt keine Abfrage; ohne Einstellungen sieht alles aus wie in v0.7.
-- **Einstellungsseite:** Oben die Live-Vorschau mit den echten Artikeln auf dem eigenen Hintergrundbild, darunter eine Karte in `--surface` mit Segment-Schaltern und Chips in Korb-Grün. Jede Änderung gilt sofort, auch für das Widget auf dem Homescreen. „Fertig“ schließt.
+- **Einstellungsseite:** Oben mittig die Live-Vorschau mit den echten Artikeln auf dem eigenen Hintergrundbild (Eingabe-Leiste: alle drei Formen), unten ein Bottom-Sheet in `--surface` mit Segment-Schaltern und Chips in Korb-Grün. Jede Änderung gilt sofort, auch für das Widget auf dem Homescreen. „Fertig“ schließt.
 - **Größe** (ein Paket, damit es immer stimmig bleibt):
 
 | | Kompakt | Normal | Groß |
@@ -231,7 +231,7 @@ Leert sich eine Kategorie, klappt die ganze Karte weich zu (`.group-wrap`, CSS `
 - **Kategorien:** Überschriften (wie bisher) · Nur Farbe (keine Überschriften, Kreis in Gangfarbe, Reihenfolge bleibt) · Aus (neutrale Kreise).
 - **Schnellzugriff:** Tippen (+), Sprechen (Mikrofon), Scannen (Strichcode), beliebig kombinierbar, auch keiner. „+“ ist gefüllt in Akzentfarbe, die anderen tonal (Pill-Farbe, grünes Symbol). Reihenfolge Sprechen, Scannen, +; der gefüllte Button sitzt außen.
 - **Liste:** „Aktuelle Liste“ (folgt der App) oder eine feste Liste. Gibt es die feste Liste nicht mehr, zeigt das Widget die aktuelle.
-- **Hintergrund:** Deckend oder Durchscheinend (Karte mit ca. 72 % Deckkraft, Text unverändert).
+- **Hintergrund:** Deckend oder Durchscheinend (Karte mit ca. 58 % Deckkraft, in Dunkel 65 %; Text unverändert).
 - **Leerer Zustand:** Korb über dem Text, statisch (das Widget zeichnet nur bei Änderungen neu, kostet also keinen Akku). Leere Liste: schlafender Korb, „Die Liste ist leer“. Alles abgehakt: strahlender, voller Korb, „Alles im Korb!“. Noch keine Daten: wacher Korb. Der Korb schrumpft, wenn das Widget niedrig ist.
-- **Eingabe-Leiste** (ersetzt „Korb +“, horizontal skalierbar, neu platziert 3×1): 1×1 = Quadrat in Akzentfarbe mit der ersten gewählten Aktion; 2×1 = Pill mit den gewählten Aktionen als runde Buttons; ab 3×1 = Pill mit Korb-Symbol und „Was fehlt?“ (antippen = Tippen), rechts Sprechen und Scannen. Einstellungen: Schnellzugriff, Liste (wohin hinzugefügt wird), Hintergrund. Ein schon platziertes „Korb +“ bleibt ein grünes „+“.
+- **Eingabe-Leiste** (ersetzt „Korb +“, horizontal skalierbar, neu platziert 3×1): Die Form hat eine feste Höhe und sitzt mittig in der Zelle, damit hohe Zellen nichts strecken. 1×1 (unter 130 dp) = Quadrat 60 dp in Akzentfarbe mit der ersten gewählten Aktion; 2×1 = Pill 60 dp hoch mit den gewählten Aktionen als runde Buttons; ab 220 dp = Pill mit Korb-Symbol und „Was fehlt?“ (antippen = Tippen, Hinweisfarbe kräftiger als „muted“, damit sie auch durchscheinend lesbar bleibt), rechts Sprechen und Scannen. Buttons 44 dp mit 8 dp Abstand zu allen Seiten. Einstellungen: Schnellzugriff, Liste (wohin hinzugefügt wird), Hintergrund. Ein schon platziertes „Korb +“ bleibt ein grünes „+“.
 - **Sprechen/Scannen aus dem Widget:** Die App öffnet sich auf der Liste und startet sofort die Sprach-Blase mit dem Korb bzw. den Google-Scanner.

@@ -2,9 +2,11 @@
 <resources>
     <!-- Widget palette (src/index.css, light). values-night/widget.xml holds the dark one. -->
     <color name="widget_bg">#FFFDF8</color>
-    <color name="widget_bg_translucent">#B8FFFDF8</color>
+    <color name="widget_bg_translucent">#94FFFDF8</color>
     <color name="widget_text">#22231C</color>
     <color name="widget_muted">#6B6C5F</color>
+    <!-- "Was fehlt?" in the input bar: stronger than muted, readable on the translucent pill too. -->
+    <color name="widget_hint">#4F5046</color>
     <color name="widget_pill">#EFE9DC</color>
     <color name="widget_accent">#237A4B</color>
     <color name="widget_on_accent">#FFFFFF</color>

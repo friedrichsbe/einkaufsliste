@@ -34,8 +34,9 @@ class QuickAddWidget : AppWidgetProvider() {
     }
 
     companion object {
-        private const val BUTTONS_FROM_DP = 100f
-        private const val FULL_FROM_DP = 200f
+        // Cells are roughly 75–100 dp wide: 1 cell → square, 2 cells → buttons, 3+ cells → search bar.
+        private const val BUTTONS_FROM_DP = 130f
+        private const val FULL_FROM_DP = 220f
 
         fun refresh(context: Context, ids: IntArray) {
             val manager = AppWidgetManager.getInstance(context)

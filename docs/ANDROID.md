@@ -90,7 +90,7 @@ Dafür fragt Korb beim ersten Mikrofon-Tipp nach `RECORD_AUDIO` (Capacitor-Alias
 | Datei | Aufgabe |
 | --- | --- |
 | `WidgetPrefs.kt` | Einstellungen je Widget-ID (SharedPreferences `korb_widgets`): Größe, Kategorien, Aktionen, Liste, Hintergrund. Gelöscht in `onDeleted`. |
-| `WidgetSettingsActivity.kt` | Einstellungsseite für beide Widgets (`android:configure` + `widgetFeatures="reconfigurable\|configuration_optional"`). Vorschau mit den echten Layouts über dem Hintergrundbild (`windowShowWallpaper`). Setzt sofort `RESULT_OK`, damit „Zurück“ beim Platzieren das Widget nicht entfernt. |
+| `WidgetSettingsActivity.kt` | Einstellungsseite für beide Widgets (`android:configure` + `widgetFeatures="reconfigurable\|configuration_optional"`). Vorschau mit den echten Layouts über dem Hintergrundbild (`windowShowWallpaper`). Setzt sofort `RESULT_OK`, damit „Zurück“ beim Platzieren das Widget nicht entfernt. Die Leisten-Vorschau wird mit dem Application-Context angewendet: Der AppCompat-Inflater der Activity würde `AppCompatImageView` einsetzen, das RemoteViews ablehnt (Absturz in v0.8.0). |
 | `QuickAddWidget.kt` | Eingabe-Leiste. Android 12+: drei Layouts nach Breite (`RemoteViews(Map<SizeF, RemoteViews>)`), älter: nach `OPTION_APPWIDGET_MIN_WIDTH`. |
 
 - **Payload v2** (`src/domain/widget.ts`): `{ v: 2, currentListId, lists: [{ listId, listName, open, total, items }] }` – alle Listen, damit ein Widget eine feste Liste zeigen kann. `KorbStore` liest einen alten v1-Payload weiter (als eine Liste).
