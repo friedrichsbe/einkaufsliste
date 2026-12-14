@@ -164,8 +164,8 @@ function Groceries({ count }: { count: number }) {
   const shown = PIECES.slice(0, count).sort((a, b) => a.z - b.z)
   return (
     <g>
-      {shown.map((p) => (
-        <g key={p.id} className="piece">
+      {shown.map((p, i) => (
+        <g key={p.id} className="piece" style={{ ['--i' as string]: i }}>
           {p.el}
         </g>
       ))}

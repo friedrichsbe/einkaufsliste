@@ -2547,3 +2547,80 @@ select.field {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
+
+/* ==========================================================================
+   Einkauf abschließen: the reward (src/list/FinishScene.tsx)
+   ========================================================================== */
+
+.finish-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  text-align: center;
+  animation: finish-in 220ms var(--ease);
+}
+
+.finish-scene.leave {
+  opacity: 0;
+  transition: opacity 350ms var(--ease);
+}
+
+.finish-stage .buddy {
+  display: block;
+  width: 220px;
+  height: auto;
+  margin: 0 auto var(--space-4);
+  overflow: visible;
+  animation: finish-pop 650ms var(--spring) both;
+}
+
+.finish-stage h2 {
+  margin: 0 0 var(--space-2);
+  font-size: 24px;
+  font-weight: 700;
+  animation: tip-in 420ms var(--ease) 250ms both;
+}
+
+.finish-stage p {
+  margin: 0;
+  color: var(--muted);
+  animation: tip-in 420ms var(--ease) 400ms both;
+}
+
+/* One grocery after the other hops out of the basket and away. */
+.finish-scene .buddy .piece {
+  animation: none;
+}
+
+.finish-scene.unpack .buddy .piece,
+.finish-scene.leave .buddy .piece {
+  animation: piece-out 620ms cubic-bezier(0.45, -0.4, 0.7, 1) calc(var(--i) * 140ms) forwards;
+}
+
+@keyframes piece-out {
+  to {
+    opacity: 0;
+    transform: translateY(-80px) scale(0.6) rotate(25deg);
+  }
+}
+
+@keyframes finish-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes finish-pop {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.6);
+  }
+}
+
+/* The fresh, empty list settles in softly. */
+.hero {
+  animation: tip-in 420ms var(--ease);
+}

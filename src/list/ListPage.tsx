@@ -14,6 +14,7 @@ import { IconChevronDown, IconSettings, IconShare } from '../ui/icons'
 import { useToast } from '../ui/toastContext'
 import { AddBar } from './AddBar'
 import { Confetti } from './Celebration'
+import { FinishScene } from './FinishScene'
 import { DONE_LINES, EMPTY_LINES, pick } from './phrases'
 import { ItemRow } from './ItemRow'
 import { ItemSheet } from './ItemSheet'
@@ -56,6 +57,8 @@ export function ListPage() {
   const [flash, setFlash] = useState<Set<string>>(() => new Set())
   const [removing, setRemoving] = useState<Set<string>>(() => new Set())
   const [celebration, setCelebration] = useState(0)
+  /** Number of articles while the "Einkauf abschließen" reward plays. */
+  const [finishing, setFinishing] = useState<number | null>(null)
   // Rows only grow in once the list is on screen (not on first paint or when switching lists).
   const [liveFor, setLiveFor] = useState<string | null>(null)
   const [emptyMood] = useState<BuddyMood>(() => (Math.random() < 0.5 ? 'sleepy' : 'waiting'))
@@ -195,17 +198,22 @@ export function ListPage() {
   const finish = () => {
     feedback('finish')
     void markUsed('finish')
-    animateOut(
-      done.map((i) => i.id),
-      async () => {
-        const r = await toast.guard(() => finishShopping(list))
-        if (r?.removed.length)
-          toast.undo(
-            `Einkauf abgeschlossen · ${r.removed.length} Artikel im Verlauf`,
-            () => void undoFinish(r.removed, r.tripId),
-          )
-      },
-    )
+    const run = async () => {
+      const r = await toast.guard(() => finishShopping(list))
+      if (r?.removed.length)
+        toast.undo(
+          `Einkauf abgeschlossen · ${r.removed.length} Artikel im Verlauf`,
+          () => void undoFinish(r.removed, r.tripId),
+        )
+    }
+    if (motionReduced()) {
+      void run()
+      return
+    }
+    setCelebration(0)
+    setFinishing(done.length)
+    // The scene covers the screen; change the data once it has faded in.
+    window.setTimeout(() => void run(), 250)
   }
 
   const row = (i: Item, color?: string) => (
@@ -374,6 +382,7 @@ export function ListPage() {
       />
       <ListsSheet open={listsOpen} activeId={list.id} onClose={() => setListsOpen(false)} />
       {celebration > 0 && <Confetti key={celebration} />}
+      {finishing !== null && <FinishScene count={finishing} onDone={() => setFinishing(null)} />}
     </div>
   )
 }
