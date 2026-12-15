@@ -119,3 +119,16 @@ describe('suggestions', () => {
     expect(f.some((x) => x.key === 'milch')).toBe(false)
   })
 })
+
+describe('barcodes', () => {
+  it('renames and forgets a remembered code', async () => {
+    const { rememberBarcode, renameBarcode, deleteBarcode, findBarcode } = await import('./barcodes')
+    await rememberBarcode('4006381333931', 'Stabilo')
+    await renameBarcode('4006381333931', '  Textmarker ')
+    expect((await findBarcode('4006381333931'))?.name).toBe('Textmarker')
+    await renameBarcode('4006381333931', '   ')
+    expect((await findBarcode('4006381333931'))?.name).toBe('Textmarker')
+    expect((await deleteBarcode('4006381333931'))?.name).toBe('Textmarker')
+    expect(await findBarcode('4006381333931')).toBeUndefined()
+  })
+})

@@ -8,3 +8,15 @@ export async function findBarcode(code: string) {
 export async function rememberBarcode(code: string, name: string) {
   await db.barcodes.put({ code, name: name.trim(), updatedAt: Date.now() })
 }
+
+export async function renameBarcode(code: string, name: string) {
+  const clean = name.trim()
+  if (!clean) return
+  await db.barcodes.update(code, { name: clean, updatedAt: Date.now() })
+}
+
+export async function deleteBarcode(code: string) {
+  const entry = await db.barcodes.get(code)
+  await db.barcodes.delete(code)
+  return entry
+}

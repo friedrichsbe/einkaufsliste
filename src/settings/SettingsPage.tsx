@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { feedback, setFeedbackPrefs } from '../app/feedback'
 import { saveFile } from '../app/platform'
 import { addCategory, deleteCategory, moveCategory, renameCategory } from '../data/categories'
-import { useCategories, useProducts, useSettings } from '../data/hooks'
+import { useBarcodes, useCategories, useProducts, useSettings } from '../data/hooks'
 import { updateSettings } from '../data/settings'
 import type { Theme } from '../domain/types'
 import {
@@ -45,6 +45,7 @@ export function SettingsPage() {
   const settings = useSettings()
   const categories = useCategories() ?? []
   const products = useProducts() ?? []
+  const barcodes = useBarcodes() ?? []
   const fileInput = useRef<HTMLInputElement>(null)
   const [editing, setEditing] = useState<string | null>(null)
   const [draft, setDraft] = useState('')
@@ -243,6 +244,11 @@ export function SettingsPage() {
           <button type="button" className="card-row link" onClick={() => navigate('/settings/artikel')}>
             <span className="grow">Gemerkte Artikel</span>
             <span className="row-value">{products.length}</span>
+            <IconChevronRight />
+          </button>
+          <button type="button" className="card-row link" onClick={() => navigate('/settings/barcodes')}>
+            <span className="grow">Gemerkte Barcodes</span>
+            <span className="row-value">{barcodes.length}</span>
             <IconChevronRight />
           </button>
           <button type="button" className="card-row link" onClick={() => navigate('/settings/vorlagen')}>

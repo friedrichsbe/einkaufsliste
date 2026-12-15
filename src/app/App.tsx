@@ -6,6 +6,7 @@ import { db } from '../data/db'
 import { ImportSheet } from '../list/ImportSheet'
 import { ADD_EVENTS, onAppAction } from './actions'
 import { ListPage } from '../list/ListPage'
+import { BarcodesPage } from '../settings/BarcodesPage'
 import { ProductsPage } from '../settings/ProductsPage'
 import { HistoryPage } from '../settings/HistoryPage'
 import { SettingsPage } from '../settings/SettingsPage'
@@ -92,6 +93,7 @@ function Shell() {
         <Route path="/" element={<ListPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/settings/artikel" element={<ProductsPage />} />
+        <Route path="/settings/barcodes" element={<BarcodesPage />} />
         <Route path="/settings/vorlagen" element={<TemplatesPage />} />
         <Route path="/verlauf" element={<HistoryPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />

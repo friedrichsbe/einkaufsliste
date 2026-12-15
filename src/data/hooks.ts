@@ -20,3 +20,5 @@ export const useOpenCounts = () =>
   }, [])
 export const useTemplates = () => useLiveQuery(() => db.templates.orderBy('position').toArray(), [])
 export const useTrips = () => useLiveQuery(() => db.trips.orderBy('finishedAt').reverse().toArray(), [])
+export const useBarcodes = () =>
+  useLiveQuery(async () => (await db.barcodes.toArray()).sort((a, b) => b.updatedAt - a.updatedAt), [])

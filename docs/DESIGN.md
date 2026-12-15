@@ -239,3 +239,7 @@ Leert sich eine Kategorie, klappt die ganze Karte weich zu (`.group-wrap`, CSS `
 ## 16. Abschluss-Moment
 
 „Einkauf abschließen“ zeigt ein kurzes Vollbild (ca. 2,6 s, antippen überspringt): der volle Korb hüpft herein („Schön eingekauft!“, Anzahl im Verlauf, Konfetti), die Lebensmittel springen nacheinander heraus, dann blendet es weich in die leere Liste über. Rückgängig-Toast wie bisher. Bei „Weniger Animationen“ entfällt die Szene.
+
+## 17. Gemerkte Barcodes verwalten
+
+Einstellungen → Gemerkt → „Gemerkte Barcodes“ (mit Anzahl): Liste aller gescannten Codes, neueste zuerst, mit Name und Ziffern. Stift = Name direkt ändern, X = vergessen (mit Rückgängig). Der nächste Scan eines vergessenen Codes fragt wieder nach dem Namen.
