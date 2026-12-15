@@ -173,14 +173,17 @@ function Groceries({ count }: { count: number }) {
   )
 }
 
-function Sparkle({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+/** The position sits on a wrapper: the twinkle animation replaces the path's own transform. */
+function Sparkle({ x, y, s = 1, delay = 0 }: { x: number; y: number; s?: number; delay?: number }) {
   return (
-    <path
-      className="twinkle"
-      transform={`translate(${x} ${y}) scale(${s})`}
-      d="M0-7C1-2 2-1 7 0C2 1 1 2 0 7C-1 2-2 1-7 0C-2-1-1-2 0-7z"
-      fill="var(--basket-light)"
-    />
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <path
+        className="twinkle"
+        style={{ animationDelay: `${delay}s` }}
+        d="M0-7C1-2 2-1 7 0C2 1 1 2 0 7C-1 2-2 1-7 0C-2-1-1-2 0-7z"
+        fill="var(--basket-light)"
+      />
+    </g>
   )
 }
 
@@ -237,8 +240,8 @@ export function Buddy({ mood, fill = 0, cheer = false, className = '' }: BuddyPr
       {mood === 'happy' && (
         <>
           <Sparkle x={22} y={30} />
-          <Sparkle x={140} y={24} s={0.8} />
-          <Sparkle x={146} y={66} s={0.6} />
+          <Sparkle x={140} y={24} s={0.8} delay={0.5} />
+          <Sparkle x={146} y={66} s={0.6} delay={1} />
         </>
       )}
       {mood === 'sleepy' && (

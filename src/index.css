@@ -788,14 +788,6 @@ select.field {
   animation: twinkle 1.6s ease-in-out infinite;
 }
 
-.buddy .twinkle:nth-of-type(2) {
-  animation-delay: 0.5s;
-}
-
-.buddy .twinkle:nth-of-type(3) {
-  animation-delay: 1s;
-}
-
 .buddy.cheer .float {
   animation: cheer 900ms var(--spring) 1;
 }
