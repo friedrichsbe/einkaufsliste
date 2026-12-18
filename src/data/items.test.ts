@@ -132,3 +132,14 @@ describe('barcodes', () => {
     expect(await findBarcode('4006381333931')).toBeUndefined()
   })
 })
+
+describe('notes in brackets', () => {
+  it('keeps the article, stores the note and combines notes on merge', async () => {
+    await addText(listId, 'Deo (WF)')
+    await addText(listId, 'deo (Sulingen)')
+    await addText(listId, 'Deo (WF)')
+    const all = await items()
+    expect(all).toHaveLength(1)
+    expect(all[0]).toMatchObject({ name: 'Deo', note: 'WF, Sulingen' })
+  })
+})

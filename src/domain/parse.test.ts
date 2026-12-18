@@ -22,6 +22,13 @@ describe('parseEntry', () => {
     ['  Rote   Zwiebeln ', { name: 'Rote Zwiebeln' }],
     ['Pizza 4 Käse', { name: 'Pizza 4 Käse' }],
     ['7up', { name: '7up' }],
+    ['Deo (WF)', { name: 'Deo', note: 'WF' }],
+    ['2 Zahnpasta (Sulingen)', { name: 'Zahnpasta', qty: 2, note: 'Sulingen' }],
+    ['Hack 500g (für Samstag)', { name: 'Hack', qty: 500, unit: 'g', note: 'für Samstag' }],
+    ['(WF) Deo', { name: 'Deo', note: 'WF' }],
+    ['Deo (WF', { name: 'Deo', note: 'WF' }],
+    ['Deo (', { name: 'Deo' }],
+    ['(WF)', { name: '(WF)' }],
   ])('%s', (input, expected) => {
     expect(parseEntry(input)).toEqual(expected)
   })

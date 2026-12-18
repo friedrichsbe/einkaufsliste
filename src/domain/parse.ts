@@ -47,6 +47,8 @@ export interface ParsedEntry {
   name: string
   qty?: number
   unit?: string
+  /** Text in brackets: "Deo (WF)" is the article Deo with the note WF (what it is for, not part of its name). */
+  note?: string
 }
 
 const NUM = String.raw`(\d+(?:[.,]\d+)?|½|¼|¾)`
@@ -77,6 +79,29 @@ function build(name: string, qty: number, unitRaw: string | undefined): ParsedEn
  * "500 g Hack", "1,5 l Wasser", "3 Stk Äpfel", "Hack 500g". Anything else is just a name.
  */
 export function parseEntry(input: string): ParsedEntry {
+  const { text: bare, note } = splitNote(input)
+  const entry = parseBare(bare)
+  return note ? { ...entry, note } : entry
+}
+
+/**
+ * Takes text in round brackets out of the name: "Deo (WF)" → Deo + note "WF". An unclosed bracket (still typing)
+ * counts too. If nothing but brackets is typed, they stay part of the name.
+ */
+function splitNote(input: string): { text: string; note?: string } {
+  const notes: string[] = []
+  const text = input
+    .replace(/\(([^)]*)(?:\)|$)/g, (_, inner: string) => {
+      if (inner.trim()) notes.push(inner.trim())
+      return ' '
+    })
+    .trim()
+    .replace(/\s+/g, ' ')
+  if (!text) return { text: input.trim().replace(/\s+/g, ' ') }
+  return notes.length ? { text, note: notes.join(', ') } : { text }
+}
+
+function parseBare(input: string): ParsedEntry {
   const text = input.trim().replace(/\s+/g, ' ')
   const lead = new RegExp(String.raw`^${NUM}\s*([^\d\s]+\.?)?\s+(.+)$`, 'u').exec(text)
   if (lead) {

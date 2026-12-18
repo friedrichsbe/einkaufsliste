@@ -39,6 +39,11 @@ export async function addParsed(listId: string, entry: ParsedEntry, categoryHint
           patch.unit = entry.unit
         }
       }
+      // "Deo (WF)" then "Deo (Sulingen)": one article, both notes.
+      if (entry.note) {
+        const have = (existing.note ?? '').split(', ').filter(Boolean)
+        if (!have.includes(entry.note)) patch.note = [...have, entry.note].join(', ')
+      }
       const reopened = existing.checkedAt !== null
       if (reopened) patch.checkedAt = null
       await db.items.update(existing.id, patch)
@@ -60,6 +65,7 @@ export async function addParsed(listId: string, entry: ParsedEntry, categoryHint
       createdAt: now,
       ...(entry.qty !== undefined ? { qty: entry.qty } : {}),
       ...(entry.unit ? { unit: entry.unit } : {}),
+      ...(entry.note ? { note: entry.note } : {}),
     }
     await db.items.add(item)
     await rememberProduct(item)

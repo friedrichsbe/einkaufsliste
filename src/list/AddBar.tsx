@@ -130,7 +130,7 @@ export function AddBar({ listId, products, categories, openKeys, onAdded }: Prop
   }
 
   const pick = async (s: Suggestion) => {
-    const entry = { name: s.name, qty: parsed.qty, unit: parsed.unit }
+    const entry = { name: s.name, qty: parsed.qty, unit: parsed.unit, note: parsed.note }
     reset()
     const r = await toast.guard(() => addParsed(listId, entry, s.categoryId))
     report(r ? [r] : [])
